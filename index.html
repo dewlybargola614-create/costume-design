@@ -122,6 +122,12 @@
   #rating .zh{display:block; font-size:2.3rem;}
   #total{font-size:4.6rem; font-weight:bold; color:var(--green); white-space:nowrap;}
   #total small{font-size:2rem; color:var(--grey);}
+  #totBox{display:flex; flex-direction:column; align-items:center; gap:.4rem;}
+  #gp{display:flex; align-items:center; gap:.7rem; color:#fff; font-weight:bold; font-size:2.2rem; border-radius:2rem; padding:.35rem 1.3rem; white-space:nowrap;}
+  #gp .zh{font-size:2rem;}
+  #gp .st{font-size:1.7rem; letter-spacing:.1rem;}
+  #gpKey{font-size:1.35rem; color:var(--grey); font-weight:bold; white-space:nowrap; text-align:center;}
+  #gpKey b{color:var(--ink);}
   #rows{display:grid; grid-template-columns:1fr 1fr; gap:.8rem 1.2rem;}
   .row{display:flex; gap:.8rem; align-items:flex-start; background:#F8F9FA; border-radius:1rem; padding:.8rem 1rem;}
   .pts{flex:none; width:3.8rem; height:3.8rem; border-radius:50%; color:#fff; font-size:1.9rem; font-weight:bold; display:flex; align-items:center; justify-content:center;}
@@ -148,6 +154,7 @@
   .gcard svg{width:100%; height:auto; max-height:38vh;}
   .gcard .zh{display:block; font-size:1.15rem; color:var(--navy);}
   .gcard .gs{font-size:1.6rem; color:var(--green);}
+  .gcard .gp{display:inline-block; margin-top:.2rem; color:#fff; border-radius:1rem; padding:.1rem .7rem; font-size:1.2rem;}
   #btnAgain{background:var(--blue);}
 
   /* wheel */
@@ -240,7 +247,7 @@
   <div id="scoreHead">
     <div id="scoreFig"></div>
     <div id="scoreTitle"><div class="who" id="scoreWho"></div><div id="rating"></div></div>
-    <div id="total"></div>
+    <div id="totBox"><div id="total"></div><div id="gp"></div><div id="gpKey">4–7: <b>1 point</b> · 8–10: <b>2 points</b> · 11+: <b>3 points</b></div></div>
   </div>
   <div id="rows"></div>
   <div id="scoreBtns">
@@ -620,6 +627,9 @@ function scoreRound(){
   else { t=tier(c.acc,state.acc.item); add('Accessory','配件',nm('acc').en,t,c.acc.why); }
   return rows;
 }
+const GPCOL = {1:'#868E96', 2:'#F08C00', 3:'#2F9E44'};
+function groupPts(total){ return total>=11? 3 : (total>=8? 2 : 1); }
+function gpHTML(g){ return `${g} ${g>1?'points':'point'} <span class="zh">${g}分</span> <span class="st">${'⭐'.repeat(g)}</span>`; }
 function rating(total){
   if(total>=11) return ["Hired! You're a pro costume designer!",'錄取！你是專業的服裝設計師！'];
   if(total>=8) return ['Great design!','很棒的設計！'];
@@ -636,6 +646,7 @@ function showScore(animate){
   const rt = rating(total);
   $('rating').innerHTML = `${rt[0]}<span class="zh">${rt[1]}</span>`;
   $('total').innerHTML = `${total}<small> / ${max}${bonus?' +2':''}</small>`;
+  const g = groupPts(total); $('gp').innerHTML = gpHTML(g); $('gp').style.background = GPCOL[g];
   $('rows').innerHTML = rows.map(r=>`<div class="row${animate?' hidden':''}"><div class="pts" style="background:${PCOL[r.t]}">+${r.pts}</div><div><div class="rowLbl">${r.lbl} <span class="zh">${r.lblZh}</span>: <b>${r.what}</b></div><div class="rowEn">${r.why[0]}</div><div class="rowZh zh">${r.why[1]}</div></div></div>`).join('');
   $('btnBonus').classList.toggle('used',bonus);
   $('btnBonus').innerHTML = bonus? '✔ +2 Great reason!<span class="zh">理由很棒！</span>' : '+2 Great reason!<span class="zh">理由很棒！</span>';
@@ -644,11 +655,11 @@ function showScore(animate){
   results[round] = {svg:figureSVG(), total};
   $('explain').classList.remove('show'); $('score').classList.add('show');
   if(animate){
-    $('total').classList.add('hidden'); $('rating').classList.add('hidden');
+    $('total').classList.add('hidden'); $('rating').classList.add('hidden'); $('gp').classList.add('hidden');
     const els=[...document.querySelectorAll('#rows .row')];
     els.forEach((el,i)=>later(()=>{ el.classList.remove('hidden'); SFX.point(rows[i].t); }, 350+i*450));
-    later(()=>{ $('total').classList.remove('hidden'); $('rating').classList.remove('hidden'); SFX.result(total); }, 350+els.length*450+150);
-  } else { $('total').classList.remove('hidden'); $('rating').classList.remove('hidden'); }
+    later(()=>{ $('total').classList.remove('hidden'); $('rating').classList.remove('hidden'); $('gp').classList.remove('hidden'); SFX.result(total); }, 350+els.length*450+150);
+  } else { $('total').classList.remove('hidden'); $('rating').classList.remove('hidden'); $('gp').classList.remove('hidden'); }
 }
 
 /* ================= BUTTONS ================= */
@@ -679,7 +690,7 @@ function showFinal(){
   const done = CHARS.map((c,i)=>i).filter(i=>results[i]);
   if(!done.length){ toast('No designs yet. Finish at least one round.','還沒有設計，請先完成一回合。'); return; }
   $('score').classList.remove('show'); $('explain').classList.remove('show'); $('wheel').classList.remove('show');
-  $('gallery').innerHTML = done.map(i=>{ const c=CHARS[i]; return `<div class="gcard">${results[i].svg}${c.name}<span class="zh">${c.zh}</span><div class="gs">${results[i].total}</div></div>`; }).join('');
+  $('gallery').innerHTML = done.map(i=>{ const c=CHARS[i]; return `<div class="gcard">${results[i].svg}${c.name}<span class="zh">${c.zh}</span><div class="gs">${results[i].total}</div><span class="gp" style="background:${GPCOL[groupPts(results[i].total)]}">${groupPts(results[i].total)}分 ${'⭐'.repeat(groupPts(results[i].total))}</span></div>`; }).join('');
   clearTimers(); SFX.finale(); $('final').classList.add('show');
 }
 $('btnFinish').onclick = showFinal;
