@@ -247,7 +247,7 @@
   <div id="scoreHead">
     <div id="scoreFig"></div>
     <div id="scoreTitle"><div class="who" id="scoreWho"></div><div id="rating"></div></div>
-    <div id="totBox"><div id="total"></div><div id="gp"></div><div id="gpKey">4–7: <b>1 point</b> · 8–11: <b>2 points</b> · 12: <b>3 points</b></div></div>
+    <div id="totBox"><div id="total"></div><div id="gp"></div><div id="gpKey">4–9: <b>1 point</b> · 10–11: <b>2 points</b> · 12: <b>3 points</b></div></div>
   </div>
   <div id="rows"></div>
   <div id="scoreBtns">
@@ -628,11 +628,11 @@ function scoreRound(){
   return rows;
 }
 const GPCOL = {1:'#868E96', 2:'#F08C00', 3:'#2F9E44'};
-function groupPts(total){ return total>=12? 3 : (total>=8? 2 : 1); }
+function groupPts(total){ return total>=12? 3 : (total>=10? 2 : 1); }
 function gpHTML(g){ return `${g} ${g>1?'points':'point'} <span class="zh">${g}分</span> <span class="st">${'⭐'.repeat(g)}</span>`; }
 function rating(total){
   if(total>=12) return ["Hired! You're a pro costume designer!",'錄取！你是專業的服裝設計師！'];
-  if(total>=8) return ['Great design!','很棒的設計！'];
+  if(total>=10) return ['Great design!','很棒的設計！'];
   return ['Nice try! The director wants a few changes.','不錯的嘗試！導演想改一些地方。'];
 }
 function showScore(animate){
