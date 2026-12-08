@@ -143,12 +143,26 @@
   #final h2{font-family:var(--head); font-weight:normal; font-size:3.8rem; margin:.4rem 0 0;}
   #final h2 .zh{display:block; font-size:2.6rem; color:var(--navy);}
   #gallery{display:flex; justify-content:center; gap:.8rem; margin:1.4rem 0;}
-  #gallery .gcard{flex:0 1 13%; min-width:0;}
+  #gallery .gcard{flex:1 1 0; max-width:13%; min-width:0;}
   .gcard{background:#F8F9FA; border-radius:1rem; padding:.5rem; font-weight:bold; font-size:1.2rem;}
   .gcard svg{width:100%; height:auto; max-height:38vh;}
   .gcard .zh{display:block; font-size:1.15rem; color:var(--navy);}
   .gcard .gs{font-size:1.6rem; color:var(--green);}
   #btnAgain{background:var(--blue);}
+
+  /* wheel */
+  #wheel .panel{border-color:var(--purple); text-align:center; display:flex; gap:3rem; align-items:center; padding:2rem 3rem;}
+  #wheelBox{position:relative; width:min(40rem,70vh); height:min(40rem,70vh); flex:none;}
+  #wheelSvg{width:100%; height:100%; display:block; cursor:pointer; filter:drop-shadow(0 .4rem .6rem rgba(0,0,0,.25));}
+  #wheelPtr{position:absolute; top:-1.6rem; left:50%; transform:translateX(-50%); width:0; height:0; border-left:1.7rem solid transparent; border-right:1.7rem solid transparent; border-top:3.2rem solid var(--navy); filter:drop-shadow(0 .2rem .2rem rgba(0,0,0,.3)); z-index:2;}
+  #wheelSide{width:26rem; display:flex; flex-direction:column; align-items:center; gap:1.4rem;}
+  #wheelSide h2{font-family:var(--head); font-weight:normal; font-size:3.4rem; margin:0; line-height:1.1;}
+  #wheelSide h2 .zh{display:block; font-size:2.4rem; color:var(--navy);}
+  #wheelGot{min-height:9rem; font-size:1.7rem; color:var(--grey); font-weight:bold;}
+  #wheelGot .gotName{display:block; font-family:var(--head); font-weight:normal; color:var(--ink); font-size:3.2rem; line-height:1.05; margin-top:.3rem;}
+  #wheelGot .zh{display:block; font-size:2.3rem; color:var(--navy);}
+  #btnSpin{background:var(--purple); font-size:2.2rem; padding:.7rem 2.8rem;}
+  #btnGo{background:var(--green); font-size:2rem;}
 
   #toast{position:fixed; top:7rem; left:50%; transform:translateX(-50%); background:var(--red); color:#fff; font-weight:bold; font-size:1.7rem; padding:.8rem 1.6rem; border-radius:1.2rem; display:none; z-index:20; text-align:center;}
   #toast .zh{display:block; font-size:1.6rem;}
@@ -197,6 +211,18 @@
     <div class="step"><span class="num" style="background:var(--green)">3</span><br>Explain your colors.<span class="zh">說明你選的顏色。</span></div>
   </div>
   <button class="bigbtn" id="btnStart">Start ▶</button>
+</div></div>
+
+<!-- wheel -->
+<div class="ov" id="wheel"><div class="panel">
+  <span class="tag" style="background:var(--purple)">Who will you dress?</span>
+  <div id="wheelBox"><div id="wheelPtr"></div><svg id="wheelSvg" viewBox="-250 -250 500 500"><g id="wheelRot"></g><circle r="34" fill="#fff" stroke="#002060" stroke-width="6"/><text y="9" text-anchor="middle" font-size="26">⭐</text></svg></div>
+  <div id="wheelSide">
+    <h2>Spin the wheel!<span class="zh">轉動轉盤！</span></h2>
+    <div id="wheelGot"></div>
+    <button class="bigbtn" id="btnSpin">Spin!<span class="zh">轉！</span></button>
+    <button class="bigbtn" id="btnGo" style="display:none">Let's design! ▶<span class="zh">開始設計！</span></button>
+  </div>
 </div></div>
 
 <!-- explain -->
@@ -276,6 +302,7 @@ const ITEMS = {
     robe:{en:'Royal robe',zh:'長袍', draw:c=>`<path d="M102,160 L66,176 L56,318 L106,318 Z" fill="${c}" ${S(c)}/><path d="M198,160 L234,176 L244,318 L194,318 Z" fill="${c}" ${S(c)}/><path d="M100,156 H200 L236,546 H64 Z" fill="${c}" ${S(c)}/><rect x="141" y="160" width="18" height="384" fill="#fff" stroke="#dee2e6" stroke-width="2"/><rect x="64" y="528" width="172" height="18" fill="#fff" stroke="#dee2e6" stroke-width="2"/><ellipse cx="150" cy="160" rx="54" ry="11" fill="#fff" stroke="#dee2e6" stroke-width="2"/><g fill="#212121"><circle cx="150" cy="200" r="2.5"/><circle cx="150" cy="260" r="2.5"/><circle cx="150" cy="320" r="2.5"/><circle cx="150" cy="380" r="2.5"/><circle cx="150" cy="440" r="2.5"/><circle cx="100" cy="537" r="2.5"/><circle cx="200" cy="537" r="2.5"/></g>`},
     labcoat:{en:'Lab coat',zh:'白袍', draw:c=>`${sleevesLong(c)}<rect x="96" y="155" width="108" height="275" rx="14" fill="${c}" ${S(c)}/><path d="M132,156 L150,214 L168,156 Z" fill="#A5D8FF"/><path d="M128,156 L150,226 L114,204 Z" fill="${shade(c,-0.08)}" ${S(c)}/><path d="M172,156 L150,226 L186,204 Z" fill="${shade(c,-0.08)}" ${S(c)}/><path d="M150,226 V430" stroke="${shade(c,-0.3)}" stroke-width="3"/><rect x="110" y="330" width="28" height="26" rx="4" fill="none" ${S(c)}/><rect x="162" y="200" width="24" height="22" rx="4" fill="none" ${S(c)}/><path d="M168,192 V206" stroke="#1C7ED6" stroke-width="4" stroke-linecap="round"/>`},
     blouse:{en:'Blouse',zh:'女生襯衫', draw:c=>`${sleevesLong(c)}<path d="M100,160 Q150,150 200,160 L195,250 Q201,300 198,340 L102,340 Q99,300 105,250 Z" fill="${c}" ${S(c)}/><path d="M150,160 Q132,186 116,162 Q130,152 150,160 Z" fill="#fff" stroke="#ced4da" stroke-width="2"/><path d="M150,160 Q168,186 184,162 Q170,152 150,160 Z" fill="#fff" stroke="#ced4da" stroke-width="2"/><circle cx="150" cy="210" r="4" fill="#fff"/><circle cx="150" cy="245" r="4" fill="#fff"/><circle cx="150" cy="280" r="4" fill="#fff"/><path d="M76,300 Q90,292 102,300 M198,300 Q210,292 224,300" stroke="${shade(c,-0.3)}" stroke-width="3" fill="none"/>`},
+    leather:{en:'Leather jacket',zh:'皮衣', draw:c=>`${sleevesLong(c)}<rect x="100" y="155" width="100" height="185" rx="14" fill="${c}" ${S(c)}/><path d="M138,158 L150,178 L162,158 Z" fill="#DEE2E6"/><path d="M132,156 L146,206 L118,192 Z" fill="${shade(c,-0.18)}" ${S(c)}/><path d="M168,156 L154,206 L182,192 Z" fill="${shade(c,-0.18)}" ${S(c)}/><path d="M150,206 L156,338" stroke="#ADB5BD" stroke-width="4"/><circle cx="153" cy="230" r="4" fill="#ADB5BD"/><rect x="100" y="320" width="100" height="18" rx="4" fill="${shade(c,-0.22)}"/><path d="M110,180 L112,215 M190,180 L188,215" stroke="${shade(c,-0.3)}" stroke-width="2.5"/>`},
     cape:{en:'Hero suit',zh:'披風裝', back:c=>`<path d="M104,160 L196,160 L240,508 Q150,524 60,508 Z" fill="${shade(c,-0.22)}" ${S(c)}/>`, draw:c=>`${sleevesLong(c)}<rect x="101" y="155" width="98" height="185" rx="20" fill="${c}" ${S(c)}/><circle cx="150" cy="214" r="25" fill="#fff" ${S(c)}/><path d="M150,195 L156,208 L170,209 L159,218 L163,232 L150,224 L137,232 L141,218 L130,209 L144,208 Z" fill="${c}"/><rect x="101" y="318" width="98" height="14" fill="${shade(c,-0.3)}"/>`}
   },
   bottom: {
@@ -296,6 +323,7 @@ const ITEMS = {
     mask:{en:'Mask',zh:'面具', draw:c=>`<path d="M100,88 Q150,72 200,88 L198,110 Q150,98 102,110 Z" fill="${c}" ${S(c)}/><ellipse cx="134" cy="98" rx="10" ry="7" fill="#fff"/><ellipse cx="166" cy="98" rx="10" ry="7" fill="#fff"/><circle cx="134" cy="98" r="4" fill="#222"/><circle cx="166" cy="98" r="4" fill="#222"/>`},
     bowtie:{en:'Bow tie',zh:'領結', draw:c=>`<path d="M150,154 L124,140 L124,168 Z" fill="${c}" ${S(c)}/><path d="M150,154 L176,140 L176,168 Z" fill="${c}" ${S(c)}/><circle cx="150" cy="154" r="7" fill="${shade(c,-0.25)}" ${S(c)}/>`},
     earrings:{en:'Earrings',zh:'耳環', draw:c=>[106,194].map(x=>`<path d="M${x},106 V114" stroke="${shade(c,-0.3)}" stroke-width="2.5"/><circle cx="${x}" cy="120" r="7" fill="${c}" ${S(c)}/>`).join('')},
+    sunglasses:{en:'Sunglasses',zh:'墨鏡', draw:c=>`<path d="M117,88 H183" stroke="${shade(c,-0.45)}" stroke-width="5"/><path d="M117,87 H147 Q147,108 132,108 Q117,108 117,87 Z" fill="#212121" stroke="${c}" stroke-width="4.5"/><path d="M153,87 H183 Q183,108 168,108 Q153,108 153,87 Z" fill="#212121" stroke="${c}" stroke-width="4.5"/><path d="M147,92 H153 M117,90 L106,88 M183,90 L194,88" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/><path d="M124,93 l6,-3" stroke="#fff" stroke-width="2.5" opacity=".6" stroke-linecap="round"/>`},
     medal:{en:'Necklace',zh:'項鍊', draw:c=>`<path d="M122,140 L150,196 L178,140" fill="none" stroke="${shade(c,-0.15)}" stroke-width="5"/><circle cx="150" cy="208" r="16" fill="${c}" ${S(c)}/><circle cx="150" cy="208" r="8" fill="${shade(c,-0.2)}"/>`}
   }
 };
@@ -315,11 +343,11 @@ const CHARS = [
       why:{great:['Dark, strong colors make the villain look cold and dangerous.','深色、強烈的顏色讓反派看起來冷酷又危險。'],
            ok:["This color works, but the villain doesn't look very scary.",'這個顏色可以，但反派看起來不太可怕。'],
            off:['Bright, soft colors make the villain look friendly, not evil.','明亮柔和的顏色讓反派看起來很友善，不像壞人。']}},
-    top:{great:['suit','robe','coat'], ok:['cape','hoodie'],
+    top:{great:['suit','robe','coat'], ok:['cape','hoodie','leather'],
       why:{great:['A sharp or long outfit makes the villain look powerful.','俐落或長版的服裝讓反派看起來很有權力。'], ok:["It works, but it doesn't show power.",'可以，但看不出他的權力。'], off:['This looks too everyday for a villain.','這套對反派來說太普通了。']}},
     hat:{great:['tophat'], ok:['none','detective','crown'],
       why:{great:['A top hat makes the villain look rich and sneaky.','高禮帽讓反派看起來有錢又狡猾。'], ok:OKT, off:['This hat looks too cute or too casual.','這頂帽子太可愛或太休閒了。']}},
-    acc:{great:['mask'], ok:['none','glasses','medal','earrings'],
+    acc:{great:['mask'], ok:['none','glasses','medal','earrings','sunglasses'],
       why:{great:['A mask hides his face. Very sneaky!','面具遮住他的臉，非常狡猾！'], ok:OKT, off:['This feels too friendly for a villain.','對反派來說太親切了。']}},
     shoes:{great:['boots','dress'], ok:[],
       why:{great:['Strong, serious shoes complete the look.','正式又有氣勢的鞋子讓造型更完整。'], ok:OKT, off:['Sneakers make the villain look too casual.','運動鞋讓反派看起來太休閒。']}}
@@ -345,11 +373,11 @@ const CHARS = [
       why:{great:['Bold, bright colors make the hero easy to see and full of power.','大膽鮮豔的顏色讓英雄很顯眼、充滿力量。'],
            ok:["This works, but it isn't very bold.",'可以，但不夠大膽。'],
            off:['Dull colors make the hero hard to notice.','暗淡的顏色讓英雄不容易被注意到。']}},
-    top:{great:['cape'], ok:['tshirt','hoodie'],
+    top:{great:['cape'], ok:['tshirt','hoodie','leather'],
       why:{great:['A cape is the classic hero look!','披風是英雄的經典造型！'], ok:['Okay for a hero on a day off.','適合放假中的英雄。'], off:['Hard to fight or fly in this!','穿這樣很難戰鬥或飛行！']}},
     hat:{great:['none'], ok:['cap','beanie'],
       why:{great:["No hat, so we can see the hero's face!",'不戴帽子，大家才看得到英雄的臉！'], ok:OKT, off:["This hat doesn't fit a hero.",'這頂帽子不適合英雄。']}},
-    acc:{great:['mask'], ok:['none','medal'],
+    acc:{great:['mask'], ok:['none','medal','sunglasses'],
       why:{great:["A mask keeps the hero's identity secret.",'面具能隱藏英雄的身分。'], ok:OKT, off:['This could get in the way in a fight.','打鬥時可能會礙事。']}},
     shoes:{great:['boots'], ok:['sneakers'],
       why:{great:['Strong boots, ready for action!','堅固的靴子，隨時準備行動！'], ok:OKT, off:['Hard to run in these!','穿這個很難跑！']}}
@@ -394,7 +422,7 @@ const CHARS = [
       why:{great:['Fun and easy to move around in.','好玩又方便活動。'], ok:['Silly, so it could be funny!','很搞笑，可能很好笑！'], off:['Too serious for the class clown.','對開心果來說太嚴肅了。']}},
     hat:{great:['party'], ok:['cap','beanie','crown','none','hairbow'],
       why:{great:['A party hat. Always ready for fun!','派對帽，隨時準備好玩！'], ok:OKT, off:['Too serious!','太嚴肅了！']}},
-    acc:{great:['bowtie'], ok:['glasses','none','scarf'],
+    acc:{great:['bowtie'], ok:['glasses','none','scarf','sunglasses'],
       why:{great:['A big bow tie looks funny and cute.','大領結看起來好笑又可愛。'], ok:OKT, off:["This doesn't feel fun.",'這感覺不好玩。']}},
     shoes:{great:['sneakers'], ok:['boots'],
       why:{great:['Sneakers, ready to run and jump!','運動鞋，準備好跑跑跳跳！'], ok:OKT, off:['Too formal for the class clown.','對開心果來說太正式了。']}}
@@ -405,7 +433,7 @@ const CHARS = [
       why:{great:['Quiet, dark colors help the detective hide in a crowd.','低調的深色讓偵探可以混在人群中。'],
            ok:["This works, but it's a little easy to notice.",'可以，但有點容易被注意到。'],
            off:['Bright colors make the detective easy to spot. Not very mysterious!','鮮豔的顏色讓偵探一下就被發現，一點都不神祕！']}},
-    top:{great:['coat'], ok:['suit','hoodie','blouse'],
+    top:{great:['coat'], ok:['suit','hoodie','blouse','leather'],
       why:{great:['A long coat is the classic detective look.','長大衣是偵探的經典造型。'], ok:OKT, off:["This doesn't look like a detective.",'這看起來不像偵探。']}},
     hat:{great:['detective'], ok:['tophat','cap','none'],
       why:{great:['The classic detective hat!','經典的偵探帽！'], ok:OKT, off:['Too playful for a serious detective.','對嚴肅的偵探來說太俏皮了。']}},
@@ -413,6 +441,32 @@ const CHARS = [
       why:{great:['Glasses make the detective look smart.','眼鏡讓偵探看起來很聰明。'], ok:OKT, off:['This makes the detective too easy to notice.','這讓偵探太容易被注意到。']}},
     shoes:{great:['dress','boots'], ok:['sneakers'],
       why:{great:['Serious shoes for a serious job.','嚴肅的工作配上正式的鞋子。'], ok:OKT, off:OKT}}
+  },
+  { name:'The Evil Queen', zh:'邪惡皇后', body:'f', pick:'hat', given:{acc:{item:'earrings',color:'purple'}, shoes:{item:'dress',color:'black'}},
+    traits:[['beautiful','美麗'],['jealous','嫉妒'],['cruel','殘忍']],
+    color:{great:['black','purple','red'], ok:['gray','green','blue'],
+      why:{great:['Dark, rich colors make her look royal and dangerous.','深色又華麗的顏色讓她看起來高貴又危險。'],
+           ok:["This works, but she doesn't look very evil.",'可以，但她看起來不太邪惡。'],
+           off:['Soft, bright colors make her look kind, not cruel.','柔和明亮的顏色讓她看起來很善良，不像壞人。']}},
+    top:{great:['robe'], ok:['coat','blouse','suit'],
+      why:{great:["A long robe shows she's a queen.",'長袍讓人看出她是皇后。'], ok:['Fancy, but not very royal.','很體面，但不太像皇室。'], off:['Too simple for a queen!','對皇后來說太簡單了！']}},
+    hat:{great:['crown'], ok:['tophat','hairbow'],
+      why:{great:['A crown shows her power. With dark colors, it looks scary!','皇冠顯示她的權力，配上深色看起來很可怕！'], ok:OKT, off:['A queen without a crown? Hmm…','沒戴皇冠的皇后？嗯……']}},
+    acc:{great:['earrings','medal'], ok:[], why:{great:OKT, ok:OKT, off:OKT}},
+    shoes:{great:['dress','boots'], ok:[], why:{great:OKT, ok:OKT, off:OKT}}
+  },
+  { name:'The Rock Star', zh:'搖滾巨星', body:'m', pick:'acc', given:{hat:{item:'none',color:null}, shoes:{item:'boots',color:'black'}},
+    traits:[['confident','有自信'],['wild','狂野'],['loud','大聲']],
+    color:{great:['black','red','purple'], ok:['blue','white','gray','orange','yellow'],
+      why:{great:['Bold, dark colors look cool and wild on stage.','大膽的深色在舞台上看起來又酷又狂野。'],
+           ok:["This works, but it isn't very wild.",'可以，但不夠狂野。'],
+           off:['Soft colors make him look too calm for a rock star.','柔和的顏色讓他看起來太安靜，不像搖滾巨星。']}},
+    top:{great:['leather'], ok:['tshirt','coat','suit'],
+      why:{great:['A leather jacket is the classic rock star look!','皮衣是搖滾巨星的經典造型！'], ok:['Okay, but it could be cooler.','可以，但可以更酷。'], off:['This looks too neat or too plain for the stage.','這在舞台上看起來太整齊或太普通了。']}},
+    hat:{great:['none'], ok:[], why:{great:OKT, ok:OKT, off:OKT}},
+    acc:{great:['sunglasses'], ok:['earrings','medal','scarf'],
+      why:{great:['Sunglasses look cool and confident!','墨鏡看起來又酷又有自信！'], ok:OKT, off:['A rock star needs something cooler!','搖滾巨星需要更酷的東西！']}},
+    shoes:{great:['boots'], ok:[], why:{great:OKT, ok:OKT, off:OKT}}
   }
 ];
 const BOTTOM_WHY = {great:['The bottom color matches the character too.','下身的顏色也很符合角色。'], ok:['The bottom color is okay.','下身的顏色還可以。'], off:['The bottom color gives a different feeling.','下身的顏色給人不同的感覺。']};
@@ -440,6 +494,7 @@ const SFX = {
   result(total){ if(total>=11) [523,659,784,1047].forEach((f,i)=>tone(f,i*.12,i===3?.55:.18,'triangle',.14));
                  else if(total>=8) [523,659,784].forEach((f,i)=>tone(f,i*.11,i===2?.4:.16,'triangle',.13));
                  else [392,523].forEach((f,i)=>tone(f,i*.13,i===1?.35:.16,'triangle',.12)); },
+  tick(){ tone(1400,0,.03,'square',.035); },
   bonus(){ [1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.06,.2,'sine',.09)); },
   next(){ tone(440,0,.08,'sine',.10); tone(660,.07,.12,'sine',.10); },
   finale(){ [523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,i===5?.7:.18,'triangle',.13)); }
@@ -504,7 +559,7 @@ function renderRounds(){
 }
 function renderCard(){
   const c = CHARS[round];
-  $('cardRound').textContent = `Round ${round+1} of ${CHARS.length}`;
+  $('cardRound').textContent = `Round ${results.filter(Boolean).length + (results[round]?0:1)}`;
   $('cardName').textContent = c.name;
   $('cardNameZh').textContent = c.zh;
   const cats3 = chooseCats().map(k=>CATS.find(x=>x[0]===k));
@@ -544,7 +599,7 @@ function toast(en, zh){ SFX.error(); const t=$('toast'); t.innerHTML=`${en}<span
 function newRound(){
   clearTimers();
   state = freshState(); tab='top'; bonus=false;
-  ['explain','score','final'].forEach(id=>$(id).classList.remove('show'));
+  ['explain','score','final','wheel'].forEach(id=>$(id).classList.remove('show'));
   renderRounds(); renderCard(); renderAll();
 }
 
@@ -584,7 +639,7 @@ function showScore(animate){
   $('rows').innerHTML = rows.map(r=>`<div class="row${animate?' hidden':''}"><div class="pts" style="background:${PCOL[r.t]}">+${r.pts}</div><div><div class="rowLbl">${r.lbl} <span class="zh">${r.lblZh}</span>: <b>${r.what}</b></div><div class="rowEn">${r.why[0]}</div><div class="rowZh zh">${r.why[1]}</div></div></div>`).join('');
   $('btnBonus').classList.toggle('used',bonus);
   $('btnBonus').innerHTML = bonus? '✔ +2 Great reason!<span class="zh">理由很棒！</span>' : '+2 Great reason!<span class="zh">理由很棒！</span>';
-  const last = round===CHARS.length-1;
+  const last = remaining().filter(i=>i!==round).length===0;
   $('btnNext').innerHTML = last? 'See all designs ▶<span class="zh">看全部設計</span>' : 'Next round ▶<span class="zh">下一回合</span>';
   results[round] = {svg:figureSVG(), total};
   $('explain').classList.remove('show'); $('score').classList.add('show');
@@ -597,7 +652,7 @@ function showScore(animate){
 }
 
 /* ================= BUTTONS ================= */
-$('btnStart').onclick = ()=>{ ac(); SFX.chime(); $('start').classList.remove('show'); };
+$('btnStart').onclick = ()=>{ ac(); SFX.chime(); $('start').classList.remove('show'); showWheel(); };
 $('btnClear').onclick = ()=>{ SFX.clear(); state=freshState(); renderAll(); };
 $('btnDone').onclick = ()=>{
   const p = CHARS[round].pick, pc = CATS.find(x=>x[0]===p);
@@ -617,20 +672,78 @@ $('btnShowScore').onclick = ()=>showScore(true);
 $('btnBonus').onclick = ()=>{ bonus=!bonus; if(bonus) SFX.bonus(); else SFX.tap(); showScore(false); };
 $('btnNext').onclick = ()=>{
   renderRounds();
-  if(round===CHARS.length-1){ showFinal(); return; }
-  SFX.next(); round++; newRound();
+  if(!remaining().length){ showFinal(); return; }
+  SFX.next(); showWheel();
 };
 function showFinal(){
   const done = CHARS.map((c,i)=>i).filter(i=>results[i]);
   if(!done.length){ toast('No designs yet. Finish at least one round.','還沒有設計，請先完成一回合。'); return; }
-  $('score').classList.remove('show'); $('explain').classList.remove('show');
+  $('score').classList.remove('show'); $('explain').classList.remove('show'); $('wheel').classList.remove('show');
   $('gallery').innerHTML = done.map(i=>{ const c=CHARS[i]; return `<div class="gcard">${results[i].svg}${c.name}<span class="zh">${c.zh}</span><div class="gs">${results[i].total}</div></div>`; }).join('');
   clearTimers(); SFX.finale(); $('final').classList.add('show');
 }
 $('btnFinish').onclick = showFinal;
 $('btnSound').onclick = ()=>{ muted=!muted; $('btnSound').innerHTML = (muted?'🔇':'🔊')+'<span class="zh">音效</span>'; if(!muted) SFX.tap(); };
 $('btnFinish2').onclick = ()=>{ renderRounds(); showFinal(); };
-$('btnAgain').onclick = ()=>{ SFX.chime(); results.length=0; round=0; newRound(); };
+$('btnAgain').onclick = ()=>{ SFX.chime(); results.length=0; round=0; newRound(); showWheel(); };
+
+/* ================= WHEEL ================= */
+const WCOL = ['#E03131','#1C7ED6','#F08C00','#2F9E44','#7048E8','#E64980','#0CA678','#F59F00','#4263EB'];
+let wheelList=[], wheelAng=0, spinning=false, wheelPick=null;
+function remaining(){ return CHARS.map((c,i)=>i).filter(i=>!results[i]); }
+function drawWheel(){
+  const n=wheelList.length, R=240, seg=360/n;
+  const pt=(a,r)=>[ (r*Math.sin(a*Math.PI/180)).toFixed(2), (-r*Math.cos(a*Math.PI/180)).toFixed(2) ];
+  const fs = n>6? 19 : 23, fz = n>6? 21 : 25;
+  $('wheelRot').innerHTML = wheelList.map((ci,k)=>{
+    const a0=k*seg, a1=(k+1)*seg, mid=a0+seg/2, col=WCOL[ci%WCOL.length];
+    const shape = n===1? `<circle r="${R}" fill="${col}" stroke="#fff" stroke-width="5"/>`
+      : `<path d="M0,0 L${pt(a0,R)} A${R},${R} 0 ${seg>180?1:0} 1 ${pt(a1,R)} Z" fill="${col}" stroke="#fff" stroke-width="5"/>`;
+    const nm = CHARS[ci].name.replace(/^The /,'');
+    return `${shape}<g transform="rotate(${mid-90})"><text x="140" y="-4" text-anchor="middle" fill="#fff" font-family="Century Gothic,Arial,sans-serif" font-weight="bold" font-size="${fs}">${nm}</text><text x="140" y="${fz+2}" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei,微軟正黑體,sans-serif" font-weight="bold" font-size="${fz}">${CHARS[ci].zh}</text></g>`;
+  }).join('') + `<circle r="${R}" fill="none" stroke="#002060" stroke-width="8"/>`;
+  $('wheelRot').setAttribute('transform',`rotate(${wheelAng})`);
+}
+function showWheel(){
+  clearTimers();
+  wheelList = remaining();
+  if(!wheelList.length){ showFinal(); return; }
+  wheelPick=null; spinning=false;
+  $('wheelGot').innerHTML=''; $('btnSpin').style.display=''; $('btnGo').style.display='none';
+  drawWheel();
+  ['explain','score','final'].forEach(id=>$(id).classList.remove('show'));
+  $('wheel').classList.add('show');
+}
+function spin(){
+  if(spinning || wheelPick!==null) return;
+  ac(); spinning=true; $('btnSpin').style.display='none';
+  const n=wheelList.length, seg=360/n, k=Math.floor(Math.random()*n);
+  // land the pointer (top) somewhere inside segment k, not on an edge
+  const inside = seg*(0.2+Math.random()*0.6);
+  const startA = wheelAng;
+  let target = -(k*seg+inside);
+  target += 360*Math.ceil((startA - target)/360) + 360*(5+Math.floor(Math.random()*2));
+  const dur=3200, t0=performance.now();
+  let lastSeg = Math.floor(((-startA%360)+360)%360/seg);
+  const step=(now)=>{
+    const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+    wheelAng = startA + (target-startA)*e;
+    $('wheelRot').setAttribute('transform',`rotate(${wheelAng})`);
+    const sIdx = Math.floor(((-wheelAng%360)+360)%360/seg);
+    if(sIdx!==lastSeg){ lastSeg=sIdx; SFX.tick(); }
+    if(p<1) requestAnimationFrame(step);
+    else {
+      wheelAng = ((wheelAng%360)+360)%360; $('wheelRot').setAttribute('transform',`rotate(${wheelAng})`);
+      spinning=false; wheelPick=wheelList[k]; const c=CHARS[wheelPick];
+      $('wheelGot').innerHTML = `You got:<span class="gotName">${c.name}</span><span class="zh">${c.zh}</span>`;
+      $('btnGo').style.display=''; SFX.chime();
+    }
+  };
+  requestAnimationFrame(step);
+}
+$('btnSpin').onclick = spin;
+$('wheelSvg').onclick = spin;
+$('btnGo').onclick = ()=>{ if(wheelPick===null) return; SFX.next(); round=wheelPick; newRound(); };
 // pop-ups only close with their own buttons (a stray tap on the TV won't close them)
 
 newRound();
