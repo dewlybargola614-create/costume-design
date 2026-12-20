@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Costume Designer Challenge: Body Cells</title>
+<style>
+  :root{
+    --ink:#1E1E1E; --grey:#8C8C8C; --line:#E3E8EF;
+    --red:#E03131; --orange:#F08C00; --yellow:#FCC419; --green:#2F9E44; --blue:#1C7ED6; --purple:#7048E8; --navy:#002060;
+    --body:"Century Gothic","URW Gothic","Avant Garde","Questrial",Arial,sans-serif;
+    --head:"Times New Roman",Georgia,serif;
+    --zh:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  /* scales with BOTH width and height, so nothing gets cut off when the browser is zoomed or the window is short */
+  html{font-size:clamp(9px, min(1vw, 1.72vh), 24px);}
+  body{
+    margin:0; height:100vh; overflow:hidden; color:var(--ink); font-family:var(--body);
+    background-color:#fff;
+    background-image:linear-gradient(#EEF1F5 1px,transparent 1px),linear-gradient(90deg,#EEF1F5 1px,transparent 1px);
+    background-size:3rem 3rem; user-select:none; -webkit-user-select:none;
+  }
+  .zh{font-family:var(--zh); font-weight:bold;}
+  button{font-family:inherit; cursor:pointer; border:none; touch-action:manipulation;}
+
+  /* ---------- layout ---------- */
+  #game{display:grid; grid-template-rows:auto 1fr; height:100vh; padding:.7rem 1.2rem .8rem;}
+  #topbar{display:grid; grid-template-columns:1fr auto 1fr; align-items:center;}
+  #rounds{display:flex; gap:.4rem;}
+  .rdot{width:2.6rem; height:2.6rem; border-radius:50%; background:#fff; border:3px solid #CED4DA; font-size:1.3rem; font-weight:bold; color:#868E96; padding:0;}
+  .rdot.done{background:#D3F9D8; border-color:#2F9E44; color:#2F9E44;}
+  .rdot.now{background:var(--navy); border-color:var(--navy); color:#fff;}
+  #title{text-align:center; font-family:var(--head); font-size:2.6rem; color:var(--navy); line-height:1.05;}
+  #title .zh{display:block; font-size:1.7rem; color:var(--navy);}
+  .bigbtn{border-radius:2rem; padding:.5rem 1.4rem; font-size:1.6rem; font-weight:bold; color:#fff; line-height:1.15; box-shadow:0 .25rem 0 rgba(0,0,0,.18);}
+  .bigbtn .zh{display:block; font-size:1.45rem;}
+  .bigbtn:active{transform:translateY(.15rem); box-shadow:none;}
+  #btnClear{background:#868E96;}
+  #btnDone{background:var(--green); padding-left:2.2rem; padding-right:2.2rem;}
+
+  #main{display:grid; grid-template-columns:23% 30% 1fr; gap:1.2rem; padding-top:.7rem; min-height:0;}
+
+  /* character card */
+  #card{background:#fff; border:3px solid var(--line); border-radius:1.4rem; padding:1.1rem 1.2rem; display:flex; flex-direction:column; gap:.6rem; align-self:start;}
+  #cardRound{font-size:1.25rem; color:var(--grey); font-weight:bold;}
+  #cardName{font-family:var(--head); font-size:2.9rem; line-height:1.02;}
+  #cardNameZh{font-size:2.3rem; color:var(--navy); line-height:1.2;}
+  #cardTask{font-size:1.35rem; line-height:1.3;}
+  #cardTask .zh{display:block; font-size:1.3rem; color:var(--navy); margin-top:.1rem;}
+  .traitLbl{font-size:1.25rem; color:var(--grey); font-weight:bold;}
+  .traitLbl .zh{font-size:1.2rem; color:var(--grey);}
+  #traits{display:flex; flex-direction:column; gap:.5rem;}
+  .trait{border-radius:2rem; padding:.4rem 1.1rem; color:#fff; font-size:1.7rem; font-weight:bold; display:flex; justify-content:space-between; align-items:center;}
+  .trait .zh{font-size:1.6rem;}
+  #givenNote{font-size:1.35rem; line-height:1.3; background:#FFF9DB; border-radius:1rem; padding:.6rem .9rem;}
+  #givenNote b{color:var(--navy);}
+  #givenNote .zh{display:block; font-size:1.3rem; color:var(--navy);}
+
+  /* figure + buttons */
+  #center{display:flex; flex-direction:column; align-items:center; min-height:0;}
+  #figWrap{flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center;}
+  #figWrap svg{height:100%; width:auto; max-width:100%;}
+  #actions{display:flex; gap:1rem; padding-top:.5rem;}
+
+  /* wardrobe */
+  #wardrobe{background:#fff; border:3px solid var(--line); border-radius:1.4rem; padding:.9rem 1rem; display:flex; flex-direction:column; gap:.7rem; min-height:0; overflow:hidden;}
+  #tabs{display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem;}
+  .tab{border-radius:1rem; padding:.45rem .2rem; font-size:1.7rem; font-weight:bold; color:#fff; opacity:.45; line-height:1.1;}
+  .tab .zh{display:block; font-size:1.55rem;}
+  .tab.on{opacity:1; outline:.25rem solid #FFE066; outline-offset:.1rem;}
+  #items{display:grid; grid-template-columns:repeat(4,1fr); gap:.55rem;}
+  .item{background:#F8F9FA; border:3px solid #E9ECEF; border-radius:1rem; padding:.3rem; display:flex; flex-direction:column; align-items:center; font-size:1.25rem; font-weight:bold; color:var(--ink); line-height:1.15;}
+  .item svg{width:100%; height:6.6rem; pointer-events:none;}
+  .item .zh{font-size:1.2rem; color:#666;}
+  .item.on{border-color:var(--blue); background:#E7F5FF;}
+  .noneIcon{height:6.6rem; display:flex; align-items:center; justify-content:center; font-size:3rem; color:#ADB5BD;}
+  #colorHead{font-size:1.45rem; font-weight:bold;}
+  #colorHead .zh{font-size:1.4rem; color:#666; margin-left:.4rem;}
+  #colors{display:grid; grid-template-columns:repeat(6,1fr); gap:.7rem .5rem;}
+  .sw{display:flex; flex-direction:column; align-items:center; background:none; padding:0; font-size:1.1rem; font-weight:bold; color:var(--ink); line-height:1.15;}
+  .sw .dot{width:3.7rem; height:3.7rem; border-radius:50%; border:3px solid rgba(0,0,0,.18); margin-bottom:.2rem; pointer-events:none;}
+  .sw.on .dot{outline:.3rem solid var(--ink); outline-offset:.15rem;}
+  .sw .zh{font-size:1.05rem; color:#666;}
+  .sw.off{opacity:.3;}
+
+  /* overlays */
+  .ov{position:fixed; inset:0; background:rgba(0,0,0,.78); display:none; align-items:center; justify-content:center; z-index:10;}
+  .ov.show{display:flex;}
+  .panel{background:#fff; border-radius:1.6rem; border:.35rem solid var(--orange); padding:1.6rem 2rem; max-width:92vw; max-height:94vh; overflow:visible; position:relative;}
+  .tag{position:absolute; top:-1.4rem; left:1.6rem; background:var(--orange); color:#fff; font-weight:bold; font-size:1.6rem; border-radius:2rem; padding:.3rem 1.2rem;}
+
+  #start .panel{border-color:var(--navy); text-align:center; padding:2.4rem 3rem; background-image:linear-gradient(#EEF1F5 1px,transparent 1px),linear-gradient(90deg,#EEF1F5 1px,transparent 1px); background-size:3rem 3rem;}
+  #start h1{font-family:var(--head); font-weight:normal; font-size:4.6rem; margin:.2rem 0;}
+  #start .sub{font-size:2.8rem; color:var(--navy);}
+  .steps{display:flex; gap:1.2rem; justify-content:center; margin:1.8rem 0;}
+  .step{background:#fff; border:3px solid var(--line); border-radius:1.2rem; padding:1rem 1.2rem; width:16rem; text-align:left; font-size:1.5rem; font-weight:bold;}
+  .step .num{display:inline-flex; width:2.3rem; height:2.3rem; border-radius:50%; color:#fff; align-items:center; justify-content:center; margin-bottom:.4rem;}
+  .step .zh{display:block; font-size:1.45rem; color:var(--navy); margin-top:.2rem;}
+  #btnStart{background:var(--green); font-size:2.1rem; padding:.7rem 2.6rem;}
+
+  #explain .panel{text-align:center; padding:2.2rem 3rem;}
+  #explain h2{font-size:2.6rem; margin:.6rem 0 .1rem;}
+  #explain h2 .zh{display:block; font-size:2.4rem; color:var(--navy);}
+  .pattern{display:inline-block; margin:1.6rem 0 1.2rem; border:4px solid var(--red); border-radius:1.4rem; padding:.8rem 1.6rem; font-size:2.8rem;}
+  .blank1{background:#FFFF00; padding:0 .6rem; font-weight:bold; font-style:italic;} .blank2{background:#00FFFF; padding:0 1.6rem;}
+  #yourColors{display:flex; gap:1rem; justify-content:center; font-size:1.5rem; font-weight:bold; margin-bottom:1.6rem;}
+  .chip{display:inline-flex; align-items:center; gap:.5rem; background:#F8F9FA; border:3px solid #E9ECEF; border-radius:2rem; padding:.35rem 1rem;}
+  .chip .zh{font-size:1.45rem;}
+  .chip i{width:1.6rem; height:1.6rem; border-radius:50%; display:inline-block; border:2px solid rgba(0,0,0,.2);}
+  #btnShowScore{background:var(--blue); font-size:1.9rem;}
+  #btnShowScore .zh{font-size:1.75rem;}
+
+  #score .panel{width:86vw; padding:2rem 2.2rem 1.6rem;}
+  #scoreHead{display:flex; align-items:center; gap:1.5rem; margin-bottom:1rem;}
+  #scoreFig{width:9rem; flex:none;}
+  #scoreFig svg{width:100%; height:auto; max-height:24vh;}
+  #scoreTitle{flex:1;}
+  #scoreTitle .who{font-size:1.5rem; color:var(--grey); font-weight:bold;}
+  #scoreTitle .who .zh{font-size:1.45rem;}
+  #rating{font-size:2.5rem; font-weight:bold; color:var(--navy); line-height:1.15;}
+  #rating .zh{display:block; font-size:2.3rem;}
+  #total{font-size:4.6rem; font-weight:bold; color:var(--green); white-space:nowrap;}
+  #total small{font-size:2rem; color:var(--grey);}
+  #totBox{display:flex; flex-direction:column; align-items:center; gap:.4rem;}
+  #gp{display:flex; align-items:center; gap:.7rem; color:#fff; font-weight:bold; font-size:2.2rem; border-radius:2rem; padding:.35rem 1.3rem; white-space:nowrap;}
+  #gp .zh{font-size:2rem;}
+  #gp .st{font-size:1.7rem; letter-spacing:.1rem;}
+  #gpKey{font-size:1.35rem; color:var(--grey); font-weight:bold; white-space:nowrap; text-align:center;}
+  #gpKey b{color:var(--ink);}
+  #rows{display:grid; grid-template-columns:1fr 1fr; gap:.8rem 1.2rem;}
+  .row{display:flex; gap:.8rem; align-items:flex-start; background:#F8F9FA; border-radius:1rem; padding:.8rem 1rem;}
+  .pts{flex:none; width:3.8rem; height:3.8rem; border-radius:50%; color:#fff; font-size:1.9rem; font-weight:bold; display:flex; align-items:center; justify-content:center;}
+  .rowLbl{font-size:1.3rem; color:var(--grey); font-weight:bold;}
+  .rowLbl .zh{font-size:1.25rem;}
+  .rowLbl b{color:var(--ink);}
+  .rowEn{font-size:1.6rem; line-height:1.25;}
+  .rowZh{font-size:1.5rem; color:var(--navy); line-height:1.3;}
+  #scoreBtns{display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; gap:1rem;}
+  #btnBonus{background:var(--purple);}
+  #btnBonus.used{background:#2F9E44;}
+  #btnNext{background:var(--orange);}
+  #btnFinish,#btnFinish2{background:var(--navy);}
+  #btnSound{background:#868E96; padding:.5rem .9rem;}
+  .hidden{visibility:hidden;}
+  .row{transition:transform .2s;} 
+
+  #final .panel{width:90vw; text-align:center; border-color:var(--green);}
+  #final h2{font-family:var(--head); font-weight:normal; font-size:3.8rem; margin:.4rem 0 0;}
+  #final h2 .zh{display:block; font-size:2.6rem; color:var(--navy);}
+  #gallery{display:flex; justify-content:center; gap:.8rem; margin:1.4rem 0;}
+  #gallery .gcard{flex:1 1 0; max-width:13%; min-width:0;}
+  .gcard{background:#F8F9FA; border-radius:1rem; padding:.5rem; font-weight:bold; font-size:1.2rem;}
+  .gcard svg{width:100%; height:auto; max-height:38vh;}
+  .gcard .zh{display:block; font-size:1.15rem; color:var(--navy);}
+  .gcard .gs{font-size:1.6rem; color:var(--green);}
+  .gcard .gp{display:inline-block; margin-top:.2rem; color:#fff; border-radius:1rem; padding:.1rem .7rem; font-size:1.2rem;}
+  #btnAgain{background:var(--blue);}
+
+  /* wheel */
+  #wheel .panel{border-color:var(--purple); text-align:center; display:flex; gap:3rem; align-items:center; padding:2rem 3rem;}
+  #wheelBox{position:relative; width:min(40rem,70vh); height:min(40rem,70vh); flex:none;}
+  #wheelSvg{width:100%; height:100%; display:block; cursor:pointer; filter:drop-shadow(0 .4rem .6rem rgba(0,0,0,.25));}
+  #wheelPtr{position:absolute; top:-1.6rem; left:50%; transform:translateX(-50%); width:0; height:0; border-left:1.7rem solid transparent; border-right:1.7rem solid transparent; border-top:3.2rem solid var(--navy); filter:drop-shadow(0 .2rem .2rem rgba(0,0,0,.3)); z-index:2;}
+  #wheelSide{width:26rem; display:flex; flex-direction:column; align-items:center; gap:1.4rem;}
+  #wheelSide h2{font-family:var(--head); font-weight:normal; font-size:3.4rem; margin:0; line-height:1.1;}
+  #wheelSide h2 .zh{display:block; font-size:2.4rem; color:var(--navy);}
+  #wheelGot{min-height:9rem; font-size:1.7rem; color:var(--grey); font-weight:bold;}
+  #wheelGot .gotName{display:block; font-family:var(--head); font-weight:normal; color:var(--ink); font-size:3.2rem; line-height:1.05; margin-top:.3rem;}
+  #wheelGot .zh{display:block; font-size:2.3rem; color:var(--navy);}
+  #btnSpin{background:var(--purple); font-size:2.2rem; padding:.7rem 2.8rem;}
+  #btnGo{background:var(--green); font-size:2rem;}
+
+  #toast{position:fixed; top:7rem; left:50%; transform:translateX(-50%); background:var(--red); color:#fff; font-weight:bold; font-size:1.7rem; padding:.8rem 1.6rem; border-radius:1.2rem; display:none; z-index:20; text-align:center;}
+  #toast .zh{display:block; font-size:1.6rem;}
+
+  #tabs{grid-template-columns:repeat(3,1fr);}
+  .tab{font-size:1.5rem;} .tab .zh{font-size:1.35rem;}
+  #topbar{grid-template-columns:1fr auto 1fr;}
+  #btnChars{background:var(--navy); justify-self:start;}
+  #picker .panel{border-color:var(--navy); text-align:center; padding:2.2rem 2.6rem;}
+  #picker h2{font-family:var(--head); font-weight:normal; font-size:3.6rem; margin:.2rem 0 0; color:var(--navy);}
+  #picker h2 .zh{display:block; font-size:2.3rem; color:var(--grey);}
+  #pickGrid{display:grid; grid-template-columns:repeat(5,1fr); gap:1.1rem; margin-top:1.6rem;}
+  .pick{background:#fff; border:.3rem solid var(--line); border-radius:1.4rem; padding:1.4rem .8rem; display:flex; flex-direction:column; align-items:center; gap:.4rem; box-shadow:0 .3rem 0 rgba(0,0,0,.08);}
+  .pick:active{transform:translateY(.15rem);}
+  .pn{font-family:var(--head); font-size:2.5rem; color:var(--ink); line-height:1.05;}
+  .pz{font-size:2.3rem; color:var(--navy);}
+  .pr{margin-top:.4rem; background:#E8590C; color:#fff; border-radius:2rem; padding:.3rem .9rem; font-size:1.35rem; font-weight:bold;}
+  .pr .zh{font-size:1.3rem; display:block;}
+  #items.many{grid-template-columns:repeat(5,1fr); gap:.45rem;}
+  #items.many .item{font-size:1.1rem;} #items.many .item .zh{font-size:1.05rem;}
+  #items.many .item svg, #items.many .noneIcon{height:4.6rem;}
+  #yourPicks{display:flex; flex-wrap:wrap; gap:.7rem; justify-content:center; font-size:1.5rem; font-weight:bold; margin-bottom:1.6rem; max-width:70rem;}
+  #btnAgain{background:var(--orange);} #btnOther{background:var(--navy);}
+  #explain .tip{font-size:1.5rem; color:var(--grey); font-weight:bold; margin-bottom:.6rem;}
+  #explain .tip .zh{font-size:1.4rem;}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="topbar">
+    <button class="bigbtn" id="btnChars">Characters<span class="zh">選角色</span></button>
+    <div id="title">Costume Designer Challenge<span class="zh">服裝設計師挑戰</span></div>
+    <div style="justify-self:end;"><button class="bigbtn" id="btnSound">🔊<span class="zh">音效</span></button></div>
+  </div>
+  <div id="main">
+    <div id="card">
+      <div><div id="cardName"></div><div id="cardNameZh" class="zh"></div></div>
+      <div id="cardTask">Design this character's costume!<span class="zh">幫這個角色設計服裝！</span></div>
+      <div id="traits"></div>
+    </div>
+    <div id="center">
+      <div id="figWrap"></div>
+      <div id="actions">
+        <button class="bigbtn" id="btnClear">Clear<span class="zh">清除</span></button>
+        <button class="bigbtn" id="btnDone">Done!<span class="zh">完成！</span></button>
+      </div>
+    </div>
+    <div id="wardrobe">
+      <div id="tabs"></div>
+      <div id="items"></div>
+      <div><span id="colorHead"></span></div>
+      <div id="colors"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov show" id="start"><div class="panel">
+  <h1>Costume Designer Challenge</h1>
+  <div class="sub zh">服裝設計師挑戰</div>
+  <div class="steps">
+    <div class="step"><span class="num" style="background:var(--orange)">1</span><br>Choose your character.<span class="zh">選你的角色。</span></div>
+    <div class="step"><span class="num" style="background:var(--blue)">2</span><br>Design the costume.<span class="zh">設計服裝。</span></div>
+    <div class="step"><span class="num" style="background:var(--green)">3</span><br>Explain your choices.<span class="zh">說明你的選擇。</span></div>
+  </div>
+  <button class="bigbtn" id="btnStart">Start ▶</button>
+</div></div>
+
+<div class="ov" id="picker"><div class="panel">
+  <h2>Choose your character<span class="zh">選你的角色</span></h2>
+  <div id="pickGrid"></div>
+</div></div>
+
+<div class="ov" id="explain"><div class="panel">
+  <span class="tag">Your turn!</span>
+  <h2>Why did you choose them?<span class="zh">你為什麼這樣選？</span></h2>
+  <div class="pattern" id="pattern"></div>
+  <div class="tip">Your choices <span class="zh">你的選擇</span></div>
+  <div id="yourPicks"></div>
+  <button class="bigbtn" id="btnShowScore">See the designer's score<span class="zh">看設計師的評分</span></button>
+</div></div>
+
+<div class="ov" id="score"><div class="panel">
+  <span class="tag">Designer's Score</span>
+  <div id="scoreHead">
+    <div id="scoreFig"></div>
+    <div id="scoreTitle"><div class="who" id="scoreWho"></div><div id="rating"></div></div>
+    <div id="totBox"><div id="total"></div><div id="gp"></div><div id="gpKey">6–12: <b>1 point</b> · 13–15: <b>2 points</b> · 16–20: <b>3 points</b></div></div>
+  </div>
+  <div id="rows"></div>
+  <div id="scoreBtns">
+    <button class="bigbtn" id="btnBonus">+2 Great reason!<span class="zh">理由很棒！</span></button>
+    <div style="display:flex; gap:1rem;"><button class="bigbtn" id="btnOther">Other characters<span class="zh">其他角色</span></button>
+    <button class="bigbtn" id="btnAgain">Design again<span class="zh">再設計一次</span></button></div>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+<script>
+/* ================= COLORS ================= */
+const COLORS = [
+  ['red','red','紅色','#E03131'], ['orange','orange','橘色','#F08C00'], ['yellow','yellow','黃色','#FCC419'],
+  ['green','green','綠色','#2F9E44'], ['blue','blue','藍色','#1C7ED6'], ['lightblue','light blue','淺藍色','#74C0FC'],
+  ['purple','purple','紫色','#7048E8'], ['pink','pink','粉紅色','#F783AC'], ['brown','brown','咖啡色','#8B5A2B'],
+  ['gray','gray','灰色','#868E96'], ['white','white','白色','#F8F9FA'], ['black','black','黑色','#212121']
+];
+const CMAP = Object.fromEntries(COLORS.map(c=>[c[0],{en:c[1],zh:c[2],hex:c[3]}]));
+const UNPAINTED = '#DDE2E7';
+
+function shade(hex, amt){ // amt <0 darker, >0 lighter
+  const n = parseInt(hex.slice(1),16); let r=n>>16, g=(n>>8)&255, b=n&255;
+  const t = amt<0?0:255, p=Math.abs(amt);
+  r=Math.round(r+(t-r)*p); g=Math.round(g+(t-g)*p); b=Math.round(b+(t-b)*p);
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+const S = c => `stroke="${shade(c,-0.38)}" stroke-width="2.5" stroke-linejoin="round"`;
+const SKIN = '#F1C7A1', SKIN_S = '#D9A47A';
+
+
+/* ================= ITEMS (flat drawings, viewBox 0 -25 300 590) ================= */
+const sleevesLong = c => `<path d="M102,160 L80,170 L76,312 L102,314 Z" fill="${c}" ${S(c)}/><path d="M198,160 L220,170 L224,312 L198,314 Z" fill="${c}" ${S(c)}/>`;
+const sleevesShort = c => `<path d="M102,160 L80,170 L74,224 L102,226 Z" fill="${c}" ${S(c)}/><path d="M198,160 L220,170 L226,224 L198,226 Z" fill="${c}" ${S(c)}/>`;
+
+
+/* ================= NEW ITEMS ================= */
+const HAIR_DEFAULT = '#3B2A20';
+const ITEMS = {
+  hair: {
+    short:{en:'Short',zh:'短髮', front:c=>`<path d="M104,98 Q98,42 150,42 Q202,42 196,98 Q188,66 150,64 Q112,66 104,98 Z" fill="${c}" ${S(c)}/>`},
+    sidepart:{en:'Side part',zh:'旁分', front:c=>`<path d="M103,104 Q94,38 152,38 Q208,40 198,98 Q190,64 162,58 Q142,76 112,78 Q105,88 103,104 Z" fill="${c}" ${S(c)}/><path d="M162,58 Q150,50 140,46" stroke="${shade(c,-0.35)}" stroke-width="2.5" fill="none"/>`},
+    messy:{en:'Messy',zh:'亂髮', front:c=>`<path d="M100,100 L96,70 L108,76 L106,46 L122,60 L128,32 L142,52 L152,26 L162,52 L176,32 L180,60 L196,46 L192,76 L204,70 L200,100 Q190,70 150,66 Q110,70 100,100 Z" fill="${c}" ${S(c)}/>`},
+    long:{en:'Long',zh:'長髮', back:c=>`<path d="M100,96 Q94,38 150,38 Q206,38 200,96 L210,240 Q150,256 90,240 Z" fill="${c}" ${S(c)}/>`, front:c=>`<path d="M104,104 Q96,40 150,40 Q204,40 196,104 Q192,76 176,66 Q150,82 118,70 Q108,80 104,104 Z" fill="${c}" ${S(c)}/>`},
+    twintails:{en:'Twin tails',zh:'雙馬尾', back:c=>`<path d="M106,78 Q70,96 76,170 Q80,206 66,236 Q100,214 104,170 Q108,126 116,96 Z" fill="${c}" ${S(c)}/><path d="M194,78 Q230,96 224,170 Q220,206 234,236 Q200,214 196,170 Q192,126 184,96 Z" fill="${c}" ${S(c)}/>`, front:c=>`<path d="M104,104 Q96,40 150,40 Q204,40 196,104 Q192,76 176,66 Q150,82 118,70 Q108,80 104,104 Z" fill="${c}" ${S(c)}/><circle cx="108" cy="80" r="7" fill="#E03131"/><circle cx="192" cy="80" r="7" fill="#E03131"/>`},
+    braids:{en:'Braids',zh:'辮子', front:c=>`<path d="M104,104 Q96,40 150,40 Q204,40 196,104 Q192,76 176,66 Q150,82 118,70 Q108,80 104,104 Z" fill="${c}" ${S(c)}/>${[108,192].map(x=>[0,1,2,3,4].map(k=>`<ellipse cx="${x}" cy="${118+k*22}" rx="11" ry="13" fill="${c}" ${S(c)}/>`).join('')).join('')}`},
+    buns:{en:'Space buns',zh:'包包頭', front:c=>`<circle cx="114" cy="50" r="22" fill="${c}" ${S(c)}/><circle cx="186" cy="50" r="22" fill="${c}" ${S(c)}/><path d="M104,100 Q98,42 150,42 Q202,42 196,100 Q188,68 150,66 Q112,68 104,100 Z" fill="${c}" ${S(c)}/>`}
+  },
+  makeup: {
+    none:{en:'None',zh:'不化妝'},
+    eyebrows:{en:'Dark eyebrows',zh:'濃眉', fixed:true, draw:()=>`<path d="M122,84 Q134,77 145,83" stroke="#2B1D14" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M155,83 Q166,77 178,84" stroke="#2B1D14" stroke-width="5.5" fill="none" stroke-linecap="round"/>`},
+    eyeshadow:{en:'Eyeshadow',zh:'眼影', under:true, draw:c=>`<ellipse cx="134" cy="93" rx="12" ry="7" fill="${c}" opacity=".75"/><ellipse cx="166" cy="93" rx="12" ry="7" fill="${c}" opacity=".75"/>`},
+    lipstick:{en:'Lipstick',zh:'口紅', draw:c=>`<path d="M139,117 Q150,113 161,117 Q150,129 139,117 Z" fill="${c}" stroke="${shade(c,-0.3)}" stroke-width="1.5"/>`},
+    darkcircles:{en:'Dark circles',zh:'黑眼圈', fixed:true, draw:()=>`<path d="M126,106 Q134,111 142,106" stroke="#7B6A8C" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/><path d="M158,106 Q166,111 174,106" stroke="#7B6A8C" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`},
+    facepaint:{en:'Face paint',zh:'臉部彩繪', draw:c=>`<path d="M120,104 l3,7 l7,1 l-5,5 l1,7 l-6,-3 l-6,3 l1,-7 l-5,-5 l7,-1 Z" fill="${c}"/><path d="M178,104 l3,7 l7,1 l-5,5 l1,7 l-6,-3 l-6,3 l1,-7 l-5,-5 l7,-1 Z" fill="${c}"/><circle cx="150" cy="68" r="4" fill="${c}"/><path d="M137,72 l4,4 M141,72 l-4,4 M159,72 l4,4 M163,72 l-4,4" stroke="${c}" stroke-width="2.5"/>`},
+    bandaid:{en:'Band-aid',zh:'OK繃', fixed:true, draw:()=>`<g transform="rotate(-20 172 112)"><rect x="156" y="106" width="34" height="13" rx="6" fill="#F1C27D" stroke="#C99A5B" stroke-width="2"/><rect x="167" y="106" width="12" height="13" fill="#FBE3BC"/></g>`}
+  },
+  top: {
+    tshirt:{en:'T-shirt',zh:'T恤', draw:c=>`${sleevesShort(c)}<rect x="100" y="155" width="100" height="185" rx="16" fill="${c}" ${S(c)}/><path d="M134,156 Q150,178 166,156 Z" fill="${SKIN}"/>`}, shirt:{en:'Shirt',zh:'襯衫', draw:c=>`${sleevesLong(c)}<rect x="100" y="155" width="100" height="185" rx="14" fill="${c}" ${S(c)}/><path d="M150,160 L128,152 L134,178 Z" fill="${shade(c,0.25)}" ${S(c)}/><path d="M150,160 L172,152 L166,178 Z" fill="${shade(c,0.25)}" ${S(c)}/><path d="M150,162 V338" stroke="${shade(c,-0.3)}" stroke-width="2.5"/><circle cx="150" cy="200" r="3.5" fill="#fff"/><circle cx="150" cy="240" r="3.5" fill="#fff"/><circle cx="150" cy="280" r="3.5" fill="#fff"/>`},
+    suit:{en:'Suit',zh:'西裝', draw:c=>`${sleevesLong(c)}<rect x="100" y="155" width="100" height="185" rx="16" fill="${c}" ${S(c)}/><path d="M132,156 L150,232 L168,156 Z" fill="#fff" stroke="#ced4da" stroke-width="2"/><path d="M146,166 L154,166 L157,208 L150,218 L143,208 Z" fill="${shade(c,-0.45)}"/><path d="M130,156 L150,234 L118,198 Z" fill="${shade(c,-0.15)}" ${S(c)}/><path d="M170,156 L150,234 L182,198 Z" fill="${shade(c,-0.15)}" ${S(c)}/><circle cx="150" cy="262" r="4.5" fill="${shade(c,-0.4)}"/><circle cx="150" cy="292" r="4.5" fill="${shade(c,-0.4)}"/>`}, hoodie:{en:'Hoodie',zh:'帽T', back:c=>`<ellipse cx="150" cy="150" rx="56" ry="24" fill="${shade(c,-0.15)}" ${S(c)}/>`, draw:c=>`${sleevesLong(c)}<rect x="100" y="155" width="100" height="185" rx="16" fill="${c}" ${S(c)}/><rect x="118" y="266" width="64" height="40" rx="10" fill="${shade(c,-0.12)}" ${S(c)}/><path d="M140,162 V198 M160,162 V198" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="74" y="300" width="30" height="14" rx="5" fill="${shade(c,-0.15)}"/><rect x="196" y="300" width="30" height="14" rx="5" fill="${shade(c,-0.15)}"/>`},
+    workjacket:{en:'Work jacket',zh:'工作外套', draw:c=>`${sleevesLong(c)}<rect x="98" y="155" width="104" height="195" rx="12" fill="${c}" ${S(c)}/><path d="M150,158 V348" stroke="${shade(c,-0.35)}" stroke-width="4"/><path d="M134,156 L150,176 L166,156" fill="none" stroke="${shade(c,-0.35)}" stroke-width="3"/><rect x="110" y="196" width="26" height="22" rx="4" fill="none" ${S(c)}/><rect x="164" y="196" width="26" height="22" rx="4" fill="none" ${S(c)}/><rect x="98" y="262" width="104" height="10" fill="#FCC419" opacity=".9"/><rect x="76" y="262" width="26" height="10" fill="#FCC419" opacity=".9"/><rect x="198" y="262" width="26" height="10" fill="#FCC419" opacity=".9"/>`},
+    leather:{en:'Leather jacket',zh:'皮衣', draw:c=>`${sleevesLong(c)}<rect x="100" y="155" width="100" height="185" rx="14" fill="${c}" ${S(c)}/><path d="M138,158 L150,178 L162,158 Z" fill="#DEE2E6"/><path d="M132,156 L146,206 L118,192 Z" fill="${shade(c,-0.18)}" ${S(c)}/><path d="M168,156 L154,206 L182,192 Z" fill="${shade(c,-0.18)}" ${S(c)}/><path d="M150,206 L156,338" stroke="#ADB5BD" stroke-width="4"/><circle cx="153" cy="230" r="4" fill="#ADB5BD"/><rect x="100" y="320" width="100" height="18" rx="4" fill="${shade(c,-0.22)}"/><path d="M110,180 L112,215 M190,180 L188,215" stroke="${shade(c,-0.3)}" stroke-width="2.5"/>`},
+    dress:{en:'Dress',zh:'洋裝', draw:c=>`${sleevesShort(c)}<path d="M102,156 H198 L196,262 L232,442 H68 L104,262 Z" fill="${c}" ${S(c)}/><path d="M134,156 Q150,176 166,156 Z" fill="${SKIN}"/><rect x="104" y="254" width="92" height="14" fill="${shade(c,-0.25)}"/>${[[120,310],[170,300],[145,350],[100,400],[190,390],[150,415]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#fff" opacity=".7"/>`).join('')}`}
+  },
+  bottom: {
+    pants:{en:'Pants',zh:'長褲', draw:c=>`<path d="M108,318 H192 V522 H153 V354 H147 V522 H108 Z" fill="${c}" ${S(c)}/><path d="M108,330 H192" stroke="${shade(c,-0.25)}" stroke-width="3"/>`}, shorts:{en:'Shorts',zh:'短褲', draw:c=>`<path d="M108,318 H192 V410 H153 V354 H147 V410 H108 Z" fill="${c}" ${S(c)}/><path d="M108,330 H192" stroke="${shade(c,-0.25)}" stroke-width="3"/>`},
+    overalls:{en:'Overalls',zh:'吊帶褲', draw:c=>`<path d="M108,318 H192 V522 H153 V354 H147 V522 H108 Z" fill="${c}" ${S(c)}/>`, front:c=>`<rect x="118" y="230" width="64" height="100" rx="6" fill="${c}" ${S(c)}/><path d="M120,232 L112,158 M180,232 L188,158" stroke="${c}" stroke-width="12" stroke-linecap="round"/><circle cx="124" cy="240" r="5" fill="#FCC419"/><circle cx="176" cy="240" r="5" fill="#FCC419"/><rect x="134" y="262" width="32" height="26" rx="4" fill="none" ${S(c)}/>`},
+    skirt:{en:'Skirt',zh:'裙子', draw:c=>`<path d="M110,318 H190 L212,440 H88 Z" fill="${c}" ${S(c)}/><path d="M130,322 L120,440 M150,322 V440 M170,322 L180,440" stroke="${shade(c,-0.25)}" stroke-width="2.5"/>`}, longskirt:{en:'Long skirt',zh:'長裙', draw:c=>`<path d="M110,318 H190 L222,528 H78 Z" fill="${c}" ${S(c)}/><path d="M130,322 L112,528 M150,322 V528 M170,322 L188,528" stroke="${shade(c,-0.25)}" stroke-width="2.5"/><path d="M110,330 H190" stroke="${shade(c,-0.25)}" stroke-width="3"/>`},
+    leggings:{en:'Leggings',zh:'內搭褲', draw:c=>`<rect x="111" y="318" width="38" height="210" rx="12" fill="${c}" ${S(c)}/><rect x="151" y="318" width="38" height="210" rx="12" fill="${c}" ${S(c)}/><rect x="108" y="316" width="84" height="14" rx="6" fill="${shade(c,-0.2)}"/>`}
+  },
+  shoes: {
+    sneakers:{en:'Sneakers',zh:'運動鞋', draw:c=>[107,151].map(x=>`<rect x="${x}" y="514" width="44" height="26" rx="13" fill="${c}" ${S(c)}/><rect x="${x-2}" y="533" width="48" height="10" rx="4" fill="#fff" stroke="#adb5bd" stroke-width="2"/><path d="M${x+14},520 h14 M${x+14},527 h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`).join('')}, boots:{en:'Boots',zh:'靴子', draw:c=>[107,151].map(x=>`<rect x="${x+3}" y="448" width="38" height="86" rx="6" fill="${c}" ${S(c)}/><rect x="${x-1}" y="510" width="46" height="28" rx="11" fill="${c}" ${S(c)}/><rect x="${x-1}" y="533" width="46" height="9" rx="3" fill="${shade(c,-0.4)}"/>`).join('')}, dress:{en:'Dress shoes',zh:'皮鞋', draw:c=>[107,151].map(x=>`<path d="M${x},532 Q${x},515 ${x+22},515 Q${x+46},517 ${x+46},532 Q${x+46},543 ${x+22},543 Q${x},543 ${x},532 Z" fill="${c}" ${S(c)}/><ellipse cx="${x+16}" cy="524" rx="8" ry="3.5" fill="#fff" opacity=".45"/>`).join('')},
+    work:{en:'Work shoes',zh:'工作鞋', draw:c=>[105,151].map(x=>`<rect x="${x}" y="506" width="46" height="32" rx="10" fill="${c}" ${S(c)}/><rect x="${x-2}" y="532" width="50" height="12" rx="4" fill="${shade(c,-0.45)}"/><path d="M${x+12},514 h22" stroke="${shade(c,-0.3)}" stroke-width="3"/>`).join('')}
+  },
+  acc: {
+    none:{en:'Nothing',zh:'不戴'},
+    tie:{en:'Tie',zh:'領帶', layer:'body', draw:c=>`<path d="M144,158 H156 L153,170 L160,236 L150,250 L140,236 L147,170 Z" fill="${c}" ${S(c)}/>`},
+    watch:{en:'Watch',zh:'手錶', layer:'hands', draw:c=>`<rect x="79" y="296" width="24" height="12" rx="3" fill="${shade(c,-0.2)}" ${S(c)}/><circle cx="91" cy="302" r="9" fill="${c}" ${S(c)}/><circle cx="91" cy="302" r="5" fill="#fff"/>`},
+    cap:{en:'Cap',zh:'棒球帽', draw:c=>`<path d="M104,72 Q104,30 150,30 Q196,30 196,72 Z" fill="${c}" ${S(c)}/><path d="M178,66 Q214,60 240,73 Q214,85 178,77 Z" fill="${shade(c,-0.2)}" ${S(c)}/><circle cx="150" cy="31" r="5" fill="${shade(c,-0.3)}"/>`},
+    box:{en:'Box',zh:'紙箱', layer:'body', draw:c=>`<rect x="100" y="262" width="100" height="74" rx="4" fill="${c}" ${S(c)}/><rect x="142" y="262" width="16" height="74" fill="${shade(c,0.3)}" opacity=".8"/><path d="M100,280 H200" stroke="${shade(c,-0.25)}" stroke-width="2"/>`},
+    clipboard:{en:'Clipboard',zh:'板夾', layer:'body', draw:c=>`<rect x="196" y="252" width="52" height="70" rx="5" fill="${c}" ${S(c)}/><rect x="203" y="264" width="38" height="52" fill="#fff"/><rect x="212" y="246" width="20" height="12" rx="3" fill="#ADB5BD" stroke="#868E96" stroke-width="2"/><path d="M209,276 h26 M209,288 h26 M209,300 h18" stroke="#ADB5BD" stroke-width="2.5"/>`},
+    handwraps:{en:'Hand wraps',zh:'手綁帶', layer:'hands', draw:c=>[91,209].map(x=>`<circle cx="${x}" cy="324" r="15" fill="${c}" ${S(c)}/><rect x="${x-12}" y="292" width="24" height="22" rx="4" fill="${c}" ${S(c)}/><path d="M${x-12},300 h24 M${x-12},307 h24 M${x-10},320 h20" stroke="${shade(c,-0.25)}" stroke-width="2"/>`).join('')},
+    balloons:{en:'Balloons',zh:'氣球', layer:'body', draw:c=>`<path d="M209,324 Q232,250 236,170 M209,324 Q258,260 272,196" stroke="#868E96" stroke-width="2" fill="none"/><ellipse cx="236" cy="146" rx="24" ry="28" fill="${c}" ${S(c)}/><ellipse cx="272" cy="176" rx="20" ry="24" fill="${shade(c,0.25)}" ${S(c)}/><ellipse cx="229" cy="136" rx="6" ry="9" fill="#fff" opacity=".45"/>`},
+    ribbons:{en:'Ribbons',zh:'緞帶', layer:'head', draw:c=>[104,196].map(x=>`<path d="M${x},70 L${x-14},58 L${x-12},84 Z" fill="${c}" ${S(c)}/><path d="M${x},70 L${x+14},58 L${x+12},84 Z" fill="${c}" ${S(c)}/><path d="M${x},72 Q${x-6},110 ${x+4},140" stroke="${c}" stroke-width="5" fill="none"/><circle cx="${x}" cy="70" r="5" fill="${shade(c,-0.3)}"/>`).join('')},
+    hairclips:{en:'Hair clips',zh:'髮夾', layer:'head', draw:c=>[[122,58],[140,50],[172,54]].map(([x,y])=>`<path d="M${x-8},${y-8} L${x+8},${y+8} M${x+8},${y-8} L${x-8},${y+8}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join('')},
+    glasses:{en:'Glasses',zh:'眼鏡', draw:c=>{const o=shade(c,-0.45); const frame=(w,col)=>`<g fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"><circle cx="133" cy="97" r="14"/><circle cx="167" cy="97" r="14"/><path d="M147,96 H153 M119,94 L106,90 M181,94 L194,90"/></g>`; return `<circle cx="133" cy="97" r="14" fill="#fff" opacity=".25"/><circle cx="167" cy="97" r="14" fill="#fff" opacity=".25"/>${frame(7.5,o)}${frame(4.5,c)}`;}}, sunglasses:{en:'Sunglasses',zh:'墨鏡', draw:c=>`<path d="M117,88 H183" stroke="${shade(c,-0.45)}" stroke-width="5"/><path d="M117,87 H147 Q147,108 132,108 Q117,108 117,87 Z" fill="#212121" stroke="${c}" stroke-width="4.5"/><path d="M153,87 H183 Q183,108 168,108 Q153,108 153,87 Z" fill="#212121" stroke="${c}" stroke-width="4.5"/><path d="M147,92 H153 M117,90 L106,88 M183,90 L194,88" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/><path d="M124,93 l6,-3" stroke="#fff" stroke-width="2.5" opacity=".6" stroke-linecap="round"/>`}, earrings:{en:'Earrings',zh:'耳環', draw:c=>[106,194].map(x=>`<path d="M${x},106 V114" stroke="${shade(c,-0.3)}" stroke-width="2.5"/><circle cx="${x}" cy="120" r="7" fill="${c}" ${S(c)}/>`).join('')}
+  }
+};
+
+let AC = null, muted = false, timers = [];
+function ac(){ try{ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){ AC=null; } return AC; }
+function tone(freq, start=0, dur=.12, type='sine', vol=.14){
+  if(muted) return; const a=ac(); if(!a) return;
+  const t=a.currentTime+start, o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+.02);
+}
+const SFX = {
+  tap(){ tone(620,0,.07,'sine',.10); },
+  item(){ tone(520,0,.06,'triangle',.11); tone(780,.04,.08,'sine',.09); },
+  color(){ tone(880,0,.06,'triangle',.10); tone(1320,.045,.09,'sine',.08); },
+  error(){ tone(330,0,.12,'triangle',.13); tone(247,.11,.18,'triangle',.13); },
+  clear(){ [700,560,440].forEach((f,i)=>tone(f,i*.05,.08,'sine',.08)); },
+  chime(){ [523,659,784].forEach((f,i)=>tone(f,i*.09,.28,'sine',.12)); },
+  point(t){ const f={great:1047,ok:784,off:523}[t]; tone(f,0,.14,'triangle',.12); if(t==='great') tone(f*1.5,.06,.16,'sine',.08); },
+  result(total){ if(total>=16) [523,659,784,1047].forEach((f,i)=>tone(f,i*.12,i===3?.55:.18,'triangle',.14));
+                 else if(total>=13) [523,659,784].forEach((f,i)=>tone(f,i*.11,i===2?.4:.16,'triangle',.13));
+                 else [392,523].forEach((f,i)=>tone(f,i*.13,i===1?.35:.16,'triangle',.12)); },
+  tick(){ tone(1400,0,.03,'square',.035); },
+  bonus(){ [1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.06,.2,'sine',.09)); },
+  next(){ tone(440,0,.08,'sine',.10); tone(660,.07,.12,'sine',.10); },
+  finale(){ [523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,i===5?.7:.18,'triangle',.13)); }
+};
+function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+
+
+const CATS = [
+  ['hair','Hairstyle','髮型','#7048E8'], ['makeup','Makeup','妝容','#D6336C'], ['top','Top','上衣','#1C7ED6'],
+  ['bottom','Bottoms','下身','#2F9E44'], ['shoes','Shoes','鞋子','#E8590C'], ['acc','Accessories','配件','#0C8599']
+];
+const PREVIEW_BOX = {hair:'60 4 180 250', makeup:'112 60 76 76', top:'52 138 196 412', bottom:'82 220 136 320', shoes:'100 440 100 108', acc:'70 40 210 300'};
+const ACC_BOX = {tie:'120 150 60 110', watch:'72 286 38 30', cap:'96 22 150 70', box:'94 256 112 86', clipboard:'190 240 64 88', handwraps:'70 286 160 56', balloons:'196 110 104 220', ribbons:'80 50 140 96', hairclips:'108 38 76 32', glasses:'100 76 100 40', sunglasses:'100 76 100 40', earrings:'94 98 112 34'};
+
+/* ================= CHARACTERS (from the co-teacher's costume plan) ================= */
+const G = (en,zh)=>[en,zh];
+const CHARS = {
+  brain:{en:'Brain',zh:'大腦', role:G('leader','領導者'), traits:[G('smart','聰明'),G('calm','冷靜')],
+    color:'blue', colorOk:['lightblue','gray','black','white'], colorWhy:G('Blue looks smart and calm, just like the Brain.','藍色看起來聰明又冷靜，就像大腦。'),
+    top:{great:['suit'], ok:['shirt','workjacket'], why:{great:G('A suit makes the Brain look like a leader.','西裝讓大腦看起來像個領導者。'), ok:G("This top is OK, but it doesn't look like a leader.",'這件上衣可以，但看起來不太像領導者。'), off:G("This top doesn't fit a calm, smart leader.",'這件上衣不適合冷靜、聰明的領導者。')}},
+    low:{bottom:{great:['pants'], ok:['skirt','longskirt']}, shoes:{great:['dress'], ok:['boots','work']}, why:{great:G('Pants and dress shoes finish the office look.','長褲配皮鞋，完成上班族的造型。'), ok:G('Not bad, but pants and dress shoes look more like a leader.','不錯，但長褲配皮鞋更像領導者。'), off:G("These don't fit an office leader.",'這些不太適合辦公室的領導者。')}},
+    look:{hair:{great:['sidepart','short'], ok:['long','braids']}, makeup:{great:['eyebrows'], ok:['none']}, why:{great:G('A neat hairstyle and dark eyebrows look smart.','整齊的髮型和濃眉看起來很聰明。'), ok:G('This look is OK. Try a neat hairstyle and dark eyebrows.','這個造型可以，試試整齊的髮型和濃眉。'), off:G('This look is too wild for a calm leader.','這個造型對冷靜的領導者來說太狂野了。')}},
+    acc:{great:['tie','watch'], ok:['glasses'], why:{great:G('A tie or a watch is perfect for a busy leader.','領帶或手錶很適合忙碌的領導者。'), ok:G('Glasses look smart. A tie or a watch is even better.','眼鏡看起來很聰明，領帶或手錶更好。'), off:G("This accessory doesn't show the Brain's job.",'這個配件看不出大腦的工作。')}}},
+  rbc:{en:'Red blood cell',zh:'紅血球', role:G('delivery worker','送貨員'), traits:[G('hardworking','勤勞'),G('cheerful','開朗')],
+    color:'red', colorOk:['pink','orange','white'], colorWhy:G('Red is the color of blood. Everyone will know who this is!','紅色是血液的顏色，大家一看就知道是誰！'),
+    top:{great:['tshirt'], ok:['shirt','hoodie'], why:{great:G('A T-shirt is easy to work in all day.','T恤方便整天工作。'), ok:G('This top is OK, but a T-shirt is easier for delivery work.','這件上衣可以，但T恤更方便送貨。'), off:G('This top is hard to move in for a delivery worker.','這件上衣對送貨員來說不好活動。')}},
+    low:{bottom:{great:['overalls'], ok:['pants','shorts']}, shoes:{great:['sneakers'], ok:['work','boots']}, why:{great:G('Overalls and sneakers are great for running around the body.','吊帶褲配運動鞋，很適合在身體裡跑來跑去。'), ok:G('Not bad, but overalls and sneakers fit a delivery worker better.','不錯，但吊帶褲配運動鞋更適合送貨員。'), off:G('These are hard to run in.','穿這些很難跑步。')}},
+    look:{hair:{great:['twintails','braids'], ok:['short','buns']}, makeup:{great:['lipstick:red','eyeshadow:red'], ok:['none','lipstick','eyeshadow']}, why:{great:G('Cute hair and red makeup look cheerful.','可愛的髮型和紅色妝容看起來很開朗。'), ok:G('OK! Twin tails or braids with red makeup would look more cheerful.','可以！雙馬尾或辮子配紅色妝容會更開朗。'), off:G("This look doesn't feel cheerful.",'這個造型感覺不太開朗。')}},
+    acc:{great:['box','clipboard','cap'], ok:['watch'], why:{great:G('Now we can see the job: delivery!','現在看得出工作了：送貨！'), ok:G('Nice, but a box, a clipboard or a cap shows the job better.','不錯，但紙箱、板夾或帽子更能看出工作。'), off:G("This accessory doesn't show the delivery job.",'這個配件看不出送貨的工作。')}}},
+  wbc:{en:'White blood cell',zh:'白血球', role:G('fighter','戰士'), traits:[G('brave','勇敢'),G('strong','強壯')],
+    color:'white', colorOk:['gray','lightblue'], colorWhy:G("White is in the name: white blood cell!",'名字裡就有「白」：白血球！'),
+    top:{great:['tshirt'], ok:['hoodie','leather'], why:{great:G('A T-shirt is easy to fight in.','穿T恤打鬥很方便。'), ok:G('OK, but a T-shirt is easier to fight in.','可以，但T恤打鬥更方便。'), off:G('This top is hard to fight in.','這件上衣不好打鬥。')}},
+    low:{bottom:{great:['shorts'], ok:['pants','leggings']}, shoes:{great:['sneakers'], ok:['boots']}, why:{great:G('Shorts and sneakers help a fighter move fast.','短褲配運動鞋讓戰士動作更快。'), ok:G('Not bad, but shorts and sneakers help a fighter move faster.','不錯，但短褲配運動鞋讓戰士動作更快。'), off:G('These make it hard to fight.','穿這些很難打鬥。')}},
+    look:{hair:{great:['messy','short'], ok:['sidepart']}, makeup:{great:['bandaid'], ok:['none','darkcircles']}, why:{great:G('Messy hair and a band-aid show the fighter just won a battle!','亂亂的頭髮和OK繃，看得出戰士剛打完一場仗！'), ok:G('OK! Try messy hair or a band-aid to look like a fighter.','可以！試試亂髮或OK繃，看起來更像戰士。'), off:G("This look doesn't fit a brave fighter.",'這個造型不適合勇敢的戰士。')}},
+    acc:{great:['handwraps'], ok:['cap','watch'], why:{great:G('Real fighters wear hand wraps!','真正的戰士都會綁手綁帶！'), ok:G('Nice, but hand wraps show a fighter better.','不錯，但手綁帶更能表現戰士。'), off:G("This accessory doesn't help in a fight.",'這個配件對打鬥沒有幫助。')}}},
+  lung:{en:'Lung',zh:'肺泡', role:G('technician','技術員'), traits:[G('tired','疲累'),G('busy','忙碌')],
+    color:'gray', colorOk:['white','lightblue','black'], colorWhy:G('Gray looks tired and busy, like a worker who never rests.','灰色看起來又累又忙，像個從不休息的工人。'),
+    top:{great:['workjacket','shirt'], ok:['hoodie','tshirt'], why:{great:G('These are real work clothes for a technician.','這是技術員真正的工作服。'), ok:G('OK, but a work jacket looks more like a technician.','可以，但工作外套更像技術員。'), off:G("This top doesn't look like work clothes.",'這件上衣看起來不像工作服。')}},
+    low:{bottom:{great:['pants'], ok:['overalls','shorts']}, shoes:{great:['work'], ok:['sneakers','boots']}, why:{great:G('Pants and work shoes are safe for a long workday.','長褲配工作鞋，長時間工作也安全。'), ok:G('Not bad, but pants and work shoes fit a technician better.','不錯，但長褲配工作鞋更適合技術員。'), off:G("These don't look like work clothes.",'這些看起來不像工作服。')}},
+    look:{hair:{great:['messy','short'], ok:['sidepart','long']}, makeup:{great:['darkcircles'], ok:['none']}, why:{great:G('Dark circles show how tired and busy the lungs are!','黑眼圈表現出肺泡有多累多忙！'), ok:G('OK! Dark circles would show how tired the lungs are.','可以！黑眼圈更能表現肺泡有多累。'), off:G('This look is too bright and happy for a tired worker.','這個造型對疲累的工人來說太亮麗、太開心了。')}},
+    acc:{great:['balloons'], ok:['glasses','watch'], why:{great:G('Balloons hold air, just like the lungs!','氣球裝著空氣，就像肺一樣！'), ok:G("Nice, but balloons would show the lungs' job: holding air.",'不錯，但氣球更能表現肺的工作：裝空氣。'), off:G("This accessory doesn't show what the lungs do.",'這個配件看不出肺在做什麼。')}}},
+  virus:{en:'Virus',zh:'病毒', role:G('troublemaker','搗蛋鬼'), traits:[G('wild','狂野'),G('playful','愛玩')], manyColors:true,
+    color:'purple', colorOk:['pink','green','black'], colorWhy:G('Purple looks strange and wild, like a virus.','紫色看起來奇怪又狂野，很像病毒。'),
+    top:{great:['dress'], ok:['tshirt','hoodie','leather'], why:{great:G('A fun dress makes the virus look playful.','有趣的洋裝讓病毒看起來很愛玩。'), ok:G('OK, but a fun dress looks more playful.','可以，但有趣的洋裝看起來更愛玩。'), off:G('This top is too serious for a troublemaker.','這件上衣對搗蛋鬼來說太正經了。')}},
+    low:{bottom:{great:['leggings','skirt'], ok:['shorts','pants']}, shoes:{great:['boots'], ok:['sneakers']}, why:{great:G('These look wild and fun, like a troublemaker.','這些看起來狂野又有趣，很像搗蛋鬼。'), ok:G('Not bad! Try leggings or a skirt with boots for a wilder look.','不錯！試試內搭褲或裙子配靴子，看起來更狂野。'), off:G('These look too serious.','這些看起來太正經了。')}},
+    look:{hair:{great:['buns','twintails'], ok:['long','messy']}, makeup:{great:['facepaint','lipstick:purple','eyeshadow:purple'], ok:['lipstick','eyeshadow']}, why:{great:G('Crazy hair and bold makeup look playful and strange.','誇張的髮型和大膽的妝容看起來愛玩又奇怪。'), ok:G('OK! Space buns and face paint would look even crazier.','可以！包包頭配臉部彩繪會更誇張。'), off:G('This look is too normal for a virus.','這個造型對病毒來說太普通了。')}},
+    acc:{great:['ribbons','hairclips'], ok:['earrings','sunglasses'], why:{great:G('Ribbons and hair clips make the virus look playful.','緞帶和髮夾讓病毒看起來很愛玩。'), ok:G('Nice, but ribbons or hair clips look more playful.','不錯，但緞帶或髮夾看起來更愛玩。'), off:G('This accessory is too serious for a troublemaker.','這個配件對搗蛋鬼來說太正經了。')}}}
+};
+const ORDER = ['brain','rbc','wbc','lung','virus'];
+
+/* ================= STATE ================= */
+let cur = null, state, tab = 'hair', bonus = false;
+function freshState(){ const st={}; CATS.forEach(([k])=>st[k]={item:null,color:null}); return st; }
+const $ = id => document.getElementById(id);
+const needsColor = (cat,id) => { const it=ITEMS[cat][id]; return !!(it && (it.draw||it.front) && !it.fixed); };
+function hexOf(cat, st){ const s=(st||state)[cat]; if(s.color) return CMAP[s.color].hex; return cat==='hair'? HAIR_DEFAULT : UNPAINTED; }
+
+/* ================= DRAWING ================= */
+function figureSVG(st){
+  st = st || state;
+  const it = cat => st[cat].item ? ITEMS[cat][st[cat].item] : null;
+  const part = (cat, p='draw') => { const i=it(cat); return i && i[p] ? i[p](hexOf(cat,st)) : ''; };
+  const hairId = st.hair.item || 'short', hairIt = ITEMS.hair[hairId], hc = st.hair.item ? hexOf('hair',st) : (st.hair.color?CMAP[st.hair.color].hex:HAIR_DEFAULT);
+  const acc = it('acc'), accLayer = acc && acc.draw ? (acc.layer||'head') : null, accSvg = acc && acc.draw ? acc.draw(hexOf('acc',st)) : '';
+  const mk = it('makeup'), mkSvg = mk && mk.draw ? mk.draw(hexOf('makeup',st)) : '';
+  const handsCovered = accLayer==='hands' && st.acc.item==='handwraps';
+  return `<svg viewBox="0 -25 300 590" xmlns="http://www.w3.org/2000/svg">
+    ${hairIt.back ? hairIt.back(hc) : ''}
+    ${part('top','back')}
+    <rect x="80" y="165" width="22" height="150" rx="11" fill="${SKIN}"/><rect x="198" y="165" width="22" height="150" rx="11" fill="${SKIN}"/>
+    <rect x="113" y="320" width="34" height="210" rx="10" fill="${SKIN}"/><rect x="153" y="320" width="34" height="210" rx="10" fill="${SKIN}"/>
+    ${st.shoes.item? '' : `<ellipse cx="128" cy="532" rx="21" ry="10" fill="${SKIN}" stroke="${SKIN_S}" stroke-width="2"/><ellipse cx="172" cy="532" rx="21" ry="10" fill="${SKIN}" stroke="${SKIN_S}" stroke-width="2"/>`}
+    ${st.top.item? '' : `<rect x="100" y="155" width="100" height="185" rx="16" fill="#CED4DA" stroke="#ADB5BD" stroke-width="2.5"/>`}
+    ${st.bottom.item? part('bottom') : `<path d="M108,318 H192 V372 H153 V354 H147 V372 H108 Z" fill="#CED4DA" stroke="#ADB5BD" stroke-width="2.5"/>`}
+    ${part('top')}
+    ${part('bottom','front')}
+    ${part('shoes')}
+    ${accLayer==='body' ? accSvg : ''}
+    ${handsCovered ? '' : `<circle cx="91" cy="324" r="13" fill="${SKIN}" stroke="${SKIN_S}" stroke-width="2"/><circle cx="209" cy="324" r="13" fill="${SKIN}" stroke="${SKIN_S}" stroke-width="2"/>`}
+    ${accLayer==='hands' ? accSvg : ''}
+    <rect x="138" y="124" width="24" height="36" fill="${SKIN}"/>
+    <circle cx="106" cy="98" r="9" fill="${SKIN}" stroke="${SKIN_S}" stroke-width="2"/><circle cx="194" cy="98" r="9" fill="${SKIN}" stroke="${SKIN_S}" stroke-width="2"/>
+    <circle cx="150" cy="92" r="44" fill="${SKIN}" stroke="${SKIN_S}" stroke-width="2"/>
+    ${mk && mk.under ? mkSvg : ''}
+    <circle cx="134" cy="98" r="4.5" fill="#222"/><circle cx="166" cy="98" r="4.5" fill="#222"/>
+    <circle cx="123" cy="113" r="7" fill="#F783AC" opacity=".35"/><circle cx="177" cy="113" r="7" fill="#F783AC" opacity=".35"/>
+    <path d="M138,117 Q150,127 162,117" fill="none" stroke="#8A4B3B" stroke-width="3" stroke-linecap="round"/>
+    ${mk && !mk.under ? mkSvg : ''}
+    ${hairIt.front(hc)}
+    ${accLayer==='head' ? accSvg : ''}
+  </svg>`;
+}
+function previewSVG(cat, id){
+  const i = ITEMS[cat][id];
+  if(!i.draw && !i.front) return `<div class="noneIcon">✕</div>`;
+  const c = state[cat].item===id && state[cat].color ? CMAP[state[cat].color].hex : (cat==='hair'? '#868E96' : (i.fixed? null : '#ADB5BD'));
+  if(cat==='hair') return `<svg viewBox="${PREVIEW_BOX.hair}" xmlns="http://www.w3.org/2000/svg">${i.back?i.back(c):''}<circle cx="150" cy="92" r="44" fill="${SKIN}" stroke="${SKIN_S}" stroke-width="2"/>${i.front(c)}</svg>`;
+  if(cat==='makeup') return `<svg viewBox="${PREVIEW_BOX.makeup}" xmlns="http://www.w3.org/2000/svg"><circle cx="150" cy="96" r="44" fill="${SKIN}"/>${i.under?i.draw(c):''}<circle cx="134" cy="98" r="4.5" fill="#222"/><circle cx="166" cy="98" r="4.5" fill="#222"/><path d="M138,117 Q150,127 162,117" fill="none" stroke="#8A4B3B" stroke-width="3" stroke-linecap="round"/>${i.under?'':i.draw(c)}</svg>`;
+  const box = cat==='acc' ? (ACC_BOX[id]||PREVIEW_BOX.acc) : PREVIEW_BOX[cat];
+  return `<svg viewBox="${box}" xmlns="http://www.w3.org/2000/svg">${i.back?i.back(c):''}${i.draw?i.draw(c):''}${i.front?i.front(c):''}</svg>`;
+}
+
+/* ================= UI ================= */
+function renderCard(){
+  const c = CHARS[cur];
+  $('cardName').textContent = c.en; $('cardNameZh').textContent = c.zh;
+  $('traits').innerHTML =
+    `<div class="traitLbl">Role <span class="zh">角色</span></div><div class="trait" style="background:#E8590C">${c.role[0]}<span class="zh">${c.role[1]}</span></div>`+
+    `<div class="traitLbl">Personality <span class="zh">個性</span></div>`+
+    c.traits.map((t,k)=>`<div class="trait" style="background:${['#1C7ED6','#7048E8'][k]}">${t[0]}<span class="zh">${t[1]}</span></div>`).join('');
+}
+function renderWardrobe(){
+  $('tabs').innerHTML = CATS.map(([id,en,zh,col])=>{
+    const done = !!state[id].item;
+    return `<button class="tab ${tab===id?'on':''}" data-t="${id}" style="background:${col}">${done?'✓ ':''}${en}<span class="zh">${zh}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ SFX.tap(); tab=b.dataset.t; renderWardrobe(); });
+  const items = ITEMS[tab];
+  $('items').classList.toggle('many', Object.keys(items).length>8);
+  $('items').innerHTML = Object.keys(items).map(id=>`<button class="item ${state[tab].item===id?'on':''}" data-i="${id}">${previewSVG(tab,id)}${items[id].en}<span class="zh">${items[id].zh}</span></button>`).join('');
+  document.querySelectorAll('.item').forEach(b=>b.onclick=()=>{ SFX.item(); state[tab].item=b.dataset.i; if(!needsColor(tab,b.dataset.i) && tab!=='hair') state[tab].color=null; renderAll(); });
+  document.querySelectorAll('.item svg').forEach(sv=>{ if(tab==='hair'||tab==='makeup') return; try{ const bb=sv.getBBox(); if(bb.width>0){ const p=Math.max(bb.width,bb.height)*0.08; sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`);} }catch(e){} });
+  const cat = CATS.find(x=>x[0]===tab);
+  $('colorHead').innerHTML = `${cat[1]} color<span class="zh">${cat[2]}顏色</span>`;
+  const disabled = !state[tab].item || (tab!=='hair' && !needsColor(tab,state[tab].item));
+  $('colors').innerHTML = COLORS.map(([id,en,zh,hex])=>`<button class="sw ${state[tab].color===id?'on':''} ${disabled?'off':''}" data-c="${id}"><span class="dot" style="background:${hex}"></span>${en}<span class="zh">${zh}</span></button>`).join('');
+  document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{
+    if(!state[tab].item){ toast('Choose an item first.','先選一個項目。'); return; }
+    if(disabled){ toast('Nothing to color here.','這裡沒有東西可以上色。'); return; }
+    SFX.color(); state[tab].color=b.dataset.c; renderAll();
+  });
+}
+function renderFigure(){ $('figWrap').innerHTML = figureSVG(); }
+function renderAll(){ renderFigure(); renderWardrobe(); }
+function toast(en, zh){ SFX.error(); const t=$('toast'); t.innerHTML=`${en}<span class="zh">${zh}</span>`; t.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.display='none',2400); }
+
+function showPicker(){
+  clearTimers(); ['explain','score','start'].forEach(id=>$(id).classList.remove('show'));
+  $('pickGrid').innerHTML = ORDER.map(k=>{ const c=CHARS[k]; return `<button class="pick" data-k="${k}"><span class="pn">${c.en}</span><span class="zh pz">${c.zh}</span><span class="pr">${c.role[0]} <span class="zh">${c.role[1]}</span></span></button>`; }).join('');
+  document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{ SFX.next(); startDesign(b.dataset.k); });
+  $('picker').classList.add('show');
+}
+function startDesign(k){
+  cur=k; state=freshState(); tab='hair'; bonus=false;
+  $('picker').classList.remove('show'); renderCard(); renderAll();
+}
+
+/* ================= SCORING ================= */
+function matches(list, cat){ const s=state[cat]; return list.some(x=>{ const [i,c]=x.split(':'); return s.item===i && (!c || s.color===c); }); }
+function tierOf(rule, cat){ return matches(rule.great,cat)?'great':(matches(rule.ok,cat)?'ok':'off'); }
+const PTS = {great:3, ok:2, off:1};
+const PCOL = {great:'#2F9E44', ok:'#F08C00', off:'#868E96'};
+const nm = cat => ITEMS[cat][state[cat].item];
+const col = cat => state[cat].color ? CMAP[state[cat].color] : null;
+function combine(a,b){ if(a==='great'&&b==='great') return 'great'; if(a!=='off'&&b!=='off') return 'ok'; if(a==='great'||b==='great') return 'ok'; return 'off'; }
+function scoreDesign(){
+  const c = CHARS[cur], rows=[];
+  const tc = state.top.color, mainT = tc===c.color?'great':(c.colorOk.includes(tc)?'ok':'off');
+  const cn = CMAP[c.color];
+  rows.push({lbl:['Main color','主色'], pick:[`${col('top').en} ${nm('top').en.toLowerCase()}`, `${col('top').zh}${nm('top').zh}`], t:mainT,
+    why: mainT==='great'? c.colorWhy : mainT==='ok'? [`This color works, but ${cn.en} would show the ${c.en} better.`,`這個顏色可以，但${cn.zh}更能表現${c.zh}。`] : [`This color doesn't make people think of the ${c.en}.`,`這個顏色不太會讓人想到${c.zh}。`]});
+  const used = [...new Set(['top','bottom','shoes','acc'].filter(k=>state[k].item && state[k].color).map(k=>state[k].color))];
+  let ct, cw;
+  if(c.manyColors){ ct = used.length>=3?'great':(used.length===2?'ok':'off');
+    cw = {great:['Lots of colors make the virus look wild!','很多顏色讓病毒看起來更狂野！'], ok:['Try more colors to look wilder.','多用幾種顏色會更狂野。'], off:['Only one color looks too calm for a virus.','只有一種顏色，對病毒來說太安靜了。']}[ct];
+  } else { ct = used.length<=3?'great':(used.length===4?'ok':'off');
+    cw = {great:['Your colors work well together.','你的配色很協調。'], ok:['A lot of colors. Try using fewer.','顏色有點多，試著少用幾種。'], off:['Too many colors! It looks messy.','顏色太多了！看起來很亂。']}[ct]; }
+  rows.push({lbl:['Colors together','整體配色'], pick:[`${used.length} color${used.length>1?'s':''}`, `${used.length} 種顏色`], t:ct, why:cw});
+  const tt = tierOf(c.top,'top');
+  rows.push({lbl:['Top','上衣'], pick:[nm('top').en, nm('top').zh], t:tt, why:c.top.why[tt]});
+  const lt = combine(tierOf(c.low.bottom,'bottom'), tierOf(c.low.shoes,'shoes'));
+  rows.push({lbl:['Bottoms & shoes','下身和鞋子'], pick:[`${nm('bottom').en} + ${nm('shoes').en}`, `${nm('bottom').zh}＋${nm('shoes').zh}`], t:lt, why:c.low.why[lt]});
+  const kt = combine(tierOf(c.look.hair,'hair'), tierOf(c.look.makeup,'makeup'));
+  rows.push({lbl:['Hairstyle & makeup','髮型和妝容'], pick:[`${nm('hair').en} + ${nm('makeup').en}`, `${nm('hair').zh}＋${nm('makeup').zh}`], t:kt, why:c.look.why[kt]});
+  const at = tierOf(c.acc,'acc');
+  rows.push({lbl:['Accessories','配件'], pick:[nm('acc').en, nm('acc').zh], t:at, why:c.acc.why[at]});
+  return rows;
+}
+function groupPts(total){ return total>=16?3:(total>=13?2:1); }
+
+/* ================= FLOW ================= */
+function phrase(cat){ const i=nm(cat), c=col(cat); if(!i||!(i.draw||i.front)) return null;
+  if(cat==='hair') return [`${(c?c.en+' ':'')}${i.en.toLowerCase()} hair`, `${c?c.zh:''}${i.zh}`];
+  return [`${c? c.en+' ':''}${i.en.toLowerCase()}`, `${c?c.zh:''}${i.zh}`]; }
+$('btnDone').onclick = ()=>{
+  const miss = CATS.find(([k])=>!state[k].item);
+  if(miss){ tab=miss[0]; renderWardrobe(); toast(`Choose your ${miss[1].toLowerCase()} first.`,`請先選${miss[2]}。`); return; }
+  const noCol = CATS.find(([k])=>k!=='hair' && needsColor(k,state[k].item) && !state[k].color);
+  if(noCol){ tab=noCol[0]; renderWardrobe(); toast(`Choose a color for your ${noCol[1].toLowerCase()}.`,`請幫${noCol[2]}選顏色。`); return; }
+  SFX.chime();
+  $('pattern').innerHTML = `I chose <span class="blank1">&nbsp;</span> because <span class="blank2">&nbsp;</span>.`;
+  $('yourPicks').innerHTML = ['top','bottom','shoes','hair','makeup','acc'].map(phrase).filter(Boolean).map(p=>`<span class="chip">${p[0]} <span class="zh">${p[1]}</span></span>`).join('');
+  $('explain').classList.add('show');
+};
+$('btnClear').onclick = ()=>{ SFX.clear(); state=freshState(); tab='hair'; renderAll(); };
+$('btnShowScore').onclick = ()=>{ $('explain').classList.remove('show'); bonus=false; showScore(true); };
+function showScore(animate){
+  clearTimers();
+  const c=CHARS[cur], rows=scoreDesign();
+  const base = rows.reduce((a,r)=>a+PTS[r.t],0), total = base + (bonus?2:0);
+  $('scoreFig').innerHTML = figureSVG();
+  $('scoreWho').innerHTML = `${c.en} <span class="zh">${c.zh}</span>`;
+  const rating = total>=16 ? ['Amazing designer!','超棒的設計師！'] : total>=13 ? ['Great design!','很棒的設計！'] : ['Good try!','不錯的嘗試！'];
+  $('rows').innerHTML = rows.map((r,k)=>`<div class="row ${animate?'hidden':''}" id="row${k}"><div class="pts" style="background:${PCOL[r.t]}">+${PTS[r.t]}</div><div><div class="rowLbl">${r.lbl[0]} <span class="zh">${r.lbl[1]}</span> · <b>${r.pick[0]}</b> <span class="zh">${r.pick[1]}</span></div><div class="rowEn">${r.why[0]}</div><div class="rowZh zh">${r.why[1]}</div></div></div>`).join('');
+  const gp = groupPts(total), gcol = {3:'#2F9E44',2:'#F08C00',1:'#868E96'}[gp];
+  const finish = ()=>{
+    $('total').innerHTML = `${total}<small> / 20</small>`;
+    $('rating').innerHTML = `${rating[0]}<span class="zh">${rating[1]}</span>`;
+    $('gp').style.background = gcol; $('gp').innerHTML = `<span class="st">${'★'.repeat(gp)}</span> +${gp} point${gp>1?'s':''} <span class="zh">組別加${gp}分</span>`;
+    $('gp').style.visibility='visible'; $('rating').style.visibility='visible';
+  };
+  $('btnBonus').classList.toggle('used', bonus);
+  $('btnBonus').innerHTML = bonus ? `✓ +2 Great reason!<span class="zh">理由很棒！</span>` : `+2 Great reason!<span class="zh">理由很棒！</span>`;
+  $('score').classList.add('show');
+  if(animate){
+    $('total').innerHTML = `0<small> / 20</small>`; $('gp').style.visibility='hidden'; $('rating').style.visibility='hidden';
+    let run=0;
+    rows.forEach((r,k)=>later(()=>{ $('row'+k).classList.remove('hidden'); SFX.point(r.t); run+=PTS[r.t]; $('total').innerHTML=`${run}<small> / 20</small>`; }, 500+k*650));
+    later(()=>{ finish(); SFX.result(total); }, 500+rows.length*650+250);
+  } else finish();
+}
+$('btnBonus').onclick = ()=>{ bonus=!bonus; if(bonus) SFX.bonus(); else SFX.tap(); showScore(false); };
+$('btnAgain').onclick = ()=>{ SFX.next(); $('score').classList.remove('show'); startDesign(cur); };
+$('btnOther').onclick = ()=>{ SFX.next(); showPicker(); };
+$('btnChars').onclick = ()=>{ SFX.tap(); showPicker(); };
+$('btnStart').onclick = ()=>{ ac(); SFX.next(); showPicker(); };
+$('btnSound').onclick = ()=>{ muted=!muted; $('btnSound').innerHTML = (muted?'🔇':'🔊')+'<span class="zh">音效</span>'; if(!muted) SFX.tap(); };
+state = freshState(); cur='brain'; renderCard(); renderAll();
+
+</script>
+</body>
+</html>
