@@ -141,7 +141,7 @@
   #btnBonus.used{background:#2F9E44;}
   #btnNext{background:var(--orange);}
   #btnFinish,#btnFinish2{background:var(--navy);}
-  #btnSound{background:#868E96; padding:.5rem .9rem;}
+  #btnSound,#btnMusic{background:#868E96; padding:.5rem .9rem; position:relative; z-index:60;} #btnSound.off,#btnMusic.off{background:#CED4DA; color:#868E96;}
   .hidden{visibility:hidden;}
   .row{transition:transform .2s;} 
 
@@ -192,7 +192,8 @@
   #items.many .item{font-size:1.1rem;} #items.many .item .zh{font-size:1.05rem;}
   #items.many .item svg, #items.many .noneIcon{height:4.6rem;}
   #yourPicks{display:flex; flex-wrap:wrap; gap:.7rem; justify-content:center; font-size:1.5rem; font-weight:bold; margin-bottom:1.6rem; max-width:70rem;}
-  #btnAgain{background:var(--orange);} #btnOther{background:var(--navy);}
+  #btnAgain{background:var(--orange);} #btnOther{background:var(--navy);} #btnSave{background:var(--green);}
+  #saveOv{z-index:30;}
   #explain .tip{font-size:1.5rem; color:var(--grey); font-weight:bold; margin-bottom:.6rem;}
   #explain .tip .zh{font-size:1.4rem;}
 </style>
@@ -202,7 +203,7 @@
   <div id="topbar">
     <button class="bigbtn" id="btnChars">Characters<span class="zh">選角色</span></button>
     <div id="title">Costume Designer Challenge<span class="zh">服裝設計師挑戰</span></div>
-    <div style="justify-self:end;"><button class="bigbtn" id="btnSound">🔊<span class="zh">音效</span></button></div>
+    <div style="justify-self:end; display:flex; gap:.6rem;"><button class="bigbtn" id="btnMusic">🎵<span class="zh">音樂</span></button><button class="bigbtn" id="btnSound">🔊<span class="zh">音效</span></button></div>
   </div>
   <div id="main">
     <div id="card">
@@ -260,12 +261,19 @@
   </div>
   <div id="rows"></div>
   <div id="scoreBtns">
-    <button class="bigbtn" id="btnBonus">+2 Great reason!<span class="zh">理由很棒！</span></button>
+    <div style="display:flex; gap:1rem;"><button class="bigbtn" id="btnBonus">+2 Great reason!<span class="zh">理由很棒！</span></button>
+    <button class="bigbtn" id="btnSave">💾 Save my design<span class="zh">儲存我的設計</span></button></div>
     <div style="display:flex; gap:1rem;"><button class="bigbtn" id="btnOther">Other characters<span class="zh">其他角色</span></button>
     <button class="bigbtn" id="btnAgain">Design again<span class="zh">再設計一次</span></button></div>
   </div>
 </div></div>
 
+<div class="ov" id="saveOv"><div class="panel" style="text-align:center; max-height:94vh; display:flex; flex-direction:column; align-items:center; gap:.8rem;">
+  <img id="saveImg" alt="My costume design" style="max-height:62vh; max-width:100%; border-radius:1rem; border:2px solid var(--line); -webkit-touch-callout:default; user-select:auto; -webkit-user-select:auto;">
+  <div style="font-size:1.5rem; font-weight:bold;">Press and hold the picture to save it.<span class="zh" style="display:block; color:var(--grey);">長按圖片即可儲存。</span></div>
+  <div style="display:flex; gap:1rem;"><a class="bigbtn" id="saveLink" download="my-costume-design.png" style="background:var(--green); text-decoration:none; color:#fff;">Download<span class="zh">下載</span></a>
+  <button class="bigbtn" id="saveClose" style="background:var(--navy);">Back<span class="zh">返回</span></button></div>
+</div></div>
 <div id="toast"></div>
 <script>
 /* ================= COLORS ================= */
@@ -348,13 +356,44 @@ const ITEMS = {
 
 let AC = null, muted = false, timers = [];
 function ac(){ try{ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){ AC=null; } return AC; }
+let sfxOut=null;
+function getSfxOut(a){ if(!sfxOut){ sfxOut=a.createGain(); sfxOut.gain.value=0.55; sfxOut.connect(a.destination); } return sfxOut; }
 function tone(freq, start=0, dur=.12, type='sine', vol=.14){
   if(muted) return; const a=ac(); if(!a) return;
+  if(type==='square'||type==='sawtooth') type='triangle';
   const t=a.currentTime+start, o=a.createOscillator(), g=a.createGain();
   o.type=type; o.frequency.setValueAtTime(freq,t);
-  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+.02);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(getSfxOut(a)); o.start(t); o.stop(t+dur+.02);
 }
+/* soft background music: a slow music-box loop made in the browser (no files) */
+const MUSIC = { on:true, node:null, timer:null, next:0, step:0 };
+try{ const v=localStorage.getItem('cdc_music'); if(v!==null) MUSIC.on = v==='1'; const m=localStorage.getItem('cdc_sfx'); if(m!==null) muted = m==='0'; }catch(e){}
+const CHORDS = [[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
+function musicOut(a){
+  if(MUSIC.node) return MUSIC.node;
+  const g=a.createGain(); g.gain.value=0.0001; g.connect(a.destination);
+  const d=a.createDelay(); d.delayTime.value=.33; const fb=a.createGain(); fb.gain.value=.28; const wet=a.createGain(); wet.gain.value=.35;
+  g.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(a.destination);
+  MUSIC.node=g; return g;
+}
+function mNote(a,out,f,t,dur,vol,type){ const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t+dur+.05); }
+function musicTick(){
+  const a=ac(); if(!a) return; const out=musicOut(a); const beat=.42;
+  while(MUSIC.next < a.currentTime + 1.2){
+    const bar=Math.floor(MUSIC.step/8)%4, i=MUSIC.step%8, ch=CHORDS[bar], t=MUSIC.next;
+    const pat=[0,1,2,1,0,2,1,2]; mNote(a,out,ch[pat[i]]*2,t,1.1,.5,'sine');
+    if(i===0) mNote(a,out,ch[0]/2,t,beat*7.5,.35,'triangle');
+    MUSIC.step++; MUSIC.next += beat;
+  }
+}
+function musicStart(){ const a=ac(); if(!a) return; const out=musicOut(a);
+  out.gain.cancelScheduledValues(a.currentTime); out.gain.setTargetAtTime(0.06,a.currentTime,.6);
+  if(!MUSIC.timer){ MUSIC.next=a.currentTime+.1; MUSIC.timer=setInterval(musicTick,250); musicTick(); } }
+function musicStop(){ const a=ac(); if(!a||!MUSIC.node) return; MUSIC.node.gain.setTargetAtTime(0.0001,a.currentTime,.25);
+  setTimeout(()=>{ if(!MUSIC.on){ clearInterval(MUSIC.timer); MUSIC.timer=null; } },900); }
 const SFX = {
   tap(){ tone(620,0,.07,'sine',.10); },
   item(){ tone(520,0,.06,'triangle',.11); tone(780,.04,.08,'sine',.09); },
@@ -593,8 +632,47 @@ $('btnBonus').onclick = ()=>{ bonus=!bonus; if(bonus) SFX.bonus(); else SFX.tap(
 $('btnAgain').onclick = ()=>{ SFX.next(); $('score').classList.remove('show'); startDesign(cur); };
 $('btnOther').onclick = ()=>{ SFX.next(); showPicker(); };
 $('btnChars').onclick = ()=>{ SFX.tap(); showPicker(); };
-$('btnStart').onclick = ()=>{ ac(); SFX.next(); showPicker(); };
-$('btnSound').onclick = ()=>{ muted=!muted; $('btnSound').innerHTML = (muted?'🔇':'🔊')+'<span class="zh">音效</span>'; if(!muted) SFX.tap(); };
+$('btnStart').onclick = ()=>{ ac(); SFX.next(); if(MUSIC.on) musicStart(); showPicker(); };
+function paintAudioBtns(){ $('btnSound').innerHTML=(muted?'🔇':'🔊')+'<span class="zh">音效</span>'; $('btnSound').classList.toggle('off',muted);
+  $('btnMusic').innerHTML=(MUSIC.on?'🎵':'🎵✕')+'<span class="zh">音樂</span>'; $('btnMusic').classList.toggle('off',!MUSIC.on); }
+$('btnSound').onclick = ()=>{ muted=!muted; try{localStorage.setItem('cdc_sfx',muted?'0':'1');}catch(e){} paintAudioBtns(); if(!muted) SFX.tap(); };
+$('btnMusic').onclick = ()=>{ MUSIC.on=!MUSIC.on; try{localStorage.setItem('cdc_music',MUSIC.on?'1':'0');}catch(e){} paintAudioBtns(); if(MUSIC.on) musicStart(); else musicStop(); };
+paintAudioBtns();
+
+/* ================= SAVE DESIGN AS A PICTURE ================= */
+function makeDesignPNG(){
+  return new Promise((resolve)=>{
+    const c=CHARS[cur], W=1200, H=1500, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+    g.fillStyle='#fff'; g.fillRect(0,0,W,H); g.strokeStyle='#EEF1F5'; g.lineWidth=2;
+    for(let x=0;x<W;x+=50){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); } for(let y=0;y<H;y+=50){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
+    const EN='"Century Gothic","Comic Sans MS",Arial,sans-serif', ZHF='"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+    g.textAlign='center'; g.fillStyle='#002060'; g.font=`bold 56px ${EN}`; g.fillText('Costume Designer Challenge',W/2,90);
+    g.fillStyle='#7F7F7F'; g.font=`bold 38px ${ZHF}`; g.fillText('服裝設計師挑戰',W/2,145);
+    g.fillStyle='#212121'; g.font=`bold 64px ${EN}`; g.fillText(c.en,W/2,250); g.fillStyle='#002060'; g.font=`bold 48px ${ZHF}`; g.fillText(c.zh,W/2,312);
+    let svg=figureSVG(); svg=svg.replace('<svg ','<svg width="600" height="1180" ');
+    const img=new Image();
+    img.onload=()=>{
+      g.drawImage(img,20,330,560,1101);
+      const rows=[['hair','Hairstyle','髮型','#7048E8'],['makeup','Makeup','妝容','#D6336C'],['top','Top','上衣','#1C7ED6'],['bottom','Bottoms','下身','#2F9E44'],['shoes','Shoes','鞋子','#E8590C'],['acc','Accessories','配件','#0C8599']];
+      let y=420; g.textAlign='left';
+      rows.forEach(([k,en,zh,col])=>{
+        const it=ITEMS[k][state[k].item], cc=state[k].color?CMAP[state[k].color]:null;
+        g.fillStyle=col; roundRect(g,600,y-50,540,68,34); g.fill(); g.fillStyle='#fff'; g.font=`bold 36px ${EN}`; g.fillText(en,630,y-4); g.font=`bold 32px ${ZHF}`; g.fillText(zh,630+g.measureText(en).width*1.12+16,y-4);
+        g.fillStyle='#212121'; g.font=`34px ${EN}`; const useC = cc && (it.draw||it.front) && !it.fixed; g.fillText((useC?cc.en+' ':'')+it.en.toLowerCase(),620,y+62);
+        g.fillStyle='#7F7F7F'; g.font=`bold 30px ${ZHF}`; g.fillText((useC?cc.zh:'')+it.zh,620,y+104);
+        y+=178;
+      });
+      resolve(cv.toDataURL('image/png'));
+    };
+    img.onerror=()=>resolve(null);
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  });
+}
+function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+$('btnSave').onclick = async ()=>{ SFX.tap(); const url=await makeDesignPNG(); if(!url){ toast('Sorry, the picture could not be made.','抱歉，無法產生圖片。'); return; }
+  $('saveImg').src=url; $('saveLink').href=url; $('saveLink').download=`costume-${cur}.png`; $('saveOv').classList.add('show'); };
+$('saveClose').onclick = ()=>{ SFX.tap(); $('saveOv').classList.remove('show'); };
+
 state = freshState(); cur='brain'; renderCard(); renderAll();
 
 </script>
