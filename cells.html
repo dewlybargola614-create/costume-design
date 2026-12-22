@@ -36,7 +36,20 @@
   .bigbtn{border-radius:2rem; padding:.5rem 1.4rem; font-size:1.6rem; font-weight:bold; color:#fff; line-height:1.15; box-shadow:0 .25rem 0 rgba(0,0,0,.18);}
   .bigbtn .zh{display:block; font-size:1.45rem;}
   .bigbtn:active{transform:translateY(.15rem); box-shadow:none;}
-  #btnClear{background:#868E96;}
+  #btnRestart{background:#868E96;}
+  #timer{display:none; align-items:center; gap:.5rem; font-size:2.6rem; font-weight:bold; color:#fff; background:var(--navy); border-radius:2rem; padding:.2rem 1.3rem; margin-bottom:.4rem; font-variant-numeric:tabular-nums;}
+  #timer.show{display:flex;} #timer.low{background:#E03131; animation:pulse .5s ease-in-out infinite alternate;}
+  @keyframes pulse{from{transform:scale(1);} to{transform:scale(1.08);}}
+  #ready .panel{border-color:var(--navy); text-align:center; padding:2.4rem 3.2rem;}
+  #ready h2{font-family:var(--head); font-weight:normal; font-size:4rem; margin:0; color:var(--ink);}
+  #ready .rz{font-size:2.6rem; color:var(--navy); display:block;}
+  #ready .secs{font-size:2.4rem; font-weight:bold; margin:1.2rem 0 1.6rem;}
+  #ready .secs b{color:#E03131; font-size:3rem;}
+  #ready .secs .zh{display:block; font-size:2rem; color:var(--grey);}
+  #btnGo{background:var(--green); font-size:2.6rem; padding:.8rem 3rem;}
+  #timesUp{position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:20; background:rgba(0,0,0,.55);}
+  #timesUp.show{display:flex;} #timesUp div{background:#E03131; color:#fff; font-size:5rem; font-weight:bold; border-radius:2rem; padding:1rem 3rem; text-align:center;}
+  #timesUp .zh{display:block; font-size:3.4rem;}
   #btnDone{background:var(--green); padding-left:2.2rem; padding-right:2.2rem;}
 
   #main{display:grid; grid-template-columns:23% 30% 1fr; gap:1.2rem; padding-top:.7rem; min-height:0;}
@@ -111,31 +124,31 @@
   #btnShowScore{background:var(--blue); font-size:1.9rem;}
   #btnShowScore .zh{font-size:1.75rem;}
 
-  #score .panel{width:86vw; padding:2rem 2.2rem 1.6rem;}
+  #score .panel{width:96vw; max-height:96vh; padding:1.6rem 2rem 1.4rem; overflow:auto;}
   #scoreHead{display:flex; align-items:center; gap:1.5rem; margin-bottom:1rem;}
-  #scoreFig{width:9rem; flex:none;}
+  #scoreFig{width:10rem; flex:none;}
   #scoreFig svg{width:100%; height:auto; max-height:24vh;}
   #scoreTitle{flex:1;}
-  #scoreTitle .who{font-size:1.5rem; color:var(--grey); font-weight:bold;}
-  #scoreTitle .who .zh{font-size:1.45rem;}
-  #rating{font-size:2.5rem; font-weight:bold; color:var(--navy); line-height:1.15;}
-  #rating .zh{display:block; font-size:2.3rem;}
-  #total{font-size:4.6rem; font-weight:bold; color:var(--green); white-space:nowrap;}
-  #total small{font-size:2rem; color:var(--grey);}
+  #scoreTitle .who{font-size:1.9rem; color:var(--grey); font-weight:bold;}
+  #scoreTitle .who .zh{font-size:1.8rem;}
+  #rating{font-size:3.1rem; font-weight:bold; color:var(--navy); line-height:1.15;}
+  #rating .zh{display:block; font-size:2.8rem;}
+  #total{font-size:5.6rem; font-weight:bold; color:var(--green); white-space:nowrap;}
+  #total small{font-size:2.4rem; color:var(--grey);}
   #totBox{display:flex; flex-direction:column; align-items:center; gap:.4rem;}
-  #gp{display:flex; align-items:center; gap:.7rem; color:#fff; font-weight:bold; font-size:2.2rem; border-radius:2rem; padding:.35rem 1.3rem; white-space:nowrap;}
+  #gp{display:flex; align-items:center; gap:.7rem; color:#fff; font-weight:bold; font-size:2.5rem; border-radius:2rem; padding:.35rem 1.3rem; white-space:nowrap;}
   #gp .zh{font-size:2rem;}
   #gp .st{font-size:1.7rem; letter-spacing:.1rem;}
-  #gpKey{font-size:1.35rem; color:var(--grey); font-weight:bold; white-space:nowrap; text-align:center;}
+  #gpKey{font-size:1.55rem; color:var(--grey); font-weight:bold; white-space:nowrap; text-align:center;}
   #gpKey b{color:var(--ink);}
-  #rows{display:grid; grid-template-columns:1fr 1fr; gap:.8rem 1.2rem;}
-  .row{display:flex; gap:.8rem; align-items:flex-start; background:#F8F9FA; border-radius:1rem; padding:.8rem 1rem;}
-  .pts{flex:none; width:3.8rem; height:3.8rem; border-radius:50%; color:#fff; font-size:1.9rem; font-weight:bold; display:flex; align-items:center; justify-content:center;}
-  .rowLbl{font-size:1.3rem; color:var(--grey); font-weight:bold;}
-  .rowLbl .zh{font-size:1.25rem;}
+  #rows{display:grid; grid-template-columns:1fr 1fr; gap:.9rem 1.2rem;}
+  .row{display:flex; gap:1rem; align-items:flex-start; background:#F8F9FA; border-radius:1.1rem; padding:.9rem 1.1rem;}
+  .pts{flex:none; width:4.8rem; height:4.8rem; border-radius:50%; color:#fff; font-size:2.4rem; font-weight:bold; display:flex; align-items:center; justify-content:center;}
+  .rowLbl{font-size:1.65rem; color:var(--grey); font-weight:bold;}
+  .rowLbl .zh{font-size:1.6rem;}
   .rowLbl b{color:var(--ink);}
-  .rowEn{font-size:1.6rem; line-height:1.25;}
-  .rowZh{font-size:1.5rem; color:var(--navy); line-height:1.3;}
+  .rowEn{font-size:2.05rem; line-height:1.25;}
+  .rowZh{font-size:1.95rem; color:var(--navy); line-height:1.3;}
   #scoreBtns{display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; gap:1rem;}
   #btnBonus{background:var(--purple);}
   #btnBonus.used{background:#2F9E44;}
@@ -212,9 +225,10 @@
       <div id="traits"></div>
     </div>
     <div id="center">
+      <div id="timer">⏱ <span id="tSec">20</span></div>
       <div id="figWrap"></div>
       <div id="actions">
-        <button class="bigbtn" id="btnClear">Clear<span class="zh">清除</span></button>
+        <button class="bigbtn" id="btnRestart">↺ Restart<span class="zh">重來</span></button>
         <button class="bigbtn" id="btnDone">Done!<span class="zh">完成！</span></button>
       </div>
     </div>
@@ -243,14 +257,6 @@
   <div id="pickGrid"></div>
 </div></div>
 
-<div class="ov" id="explain"><div class="panel">
-  <span class="tag">Your turn!</span>
-  <h2>Why did you choose them?<span class="zh">你為什麼這樣選？</span></h2>
-  <div class="pattern" id="pattern"></div>
-  <div class="tip">Your choices <span class="zh">你的選擇</span></div>
-  <div id="yourPicks"></div>
-  <button class="bigbtn" id="btnShowScore">See the designer's score<span class="zh">看設計師的評分</span></button>
-</div></div>
 
 <div class="ov" id="score"><div class="panel">
   <span class="tag">Designer's Score</span>
@@ -274,6 +280,12 @@
   <div style="display:flex; gap:1rem;"><a class="bigbtn" id="saveLink" download="my-costume-design.png" style="background:var(--green); text-decoration:none; color:#fff;">Download<span class="zh">下載</span></a>
   <button class="bigbtn" id="saveClose" style="background:var(--navy);">Back<span class="zh">返回</span></button></div>
 </div></div>
+<div class="ov" id="ready"><div class="panel">
+  <h2 id="readyName"></h2><span class="rz zh" id="readyZh"></span>
+  <div class="secs">You have <b>20</b> seconds!<span class="zh">你有 20 秒！</span></div>
+  <button class="bigbtn" id="btnGo">Start ▶<span class="zh">開始</span></button>
+</div></div>
+<div id="timesUp"><div>Time's up!<span class="zh">時間到！</span></div></div>
 <div id="toast"></div>
 <script>
 /* ================= COLORS ================= */
@@ -401,7 +413,7 @@ const SFX = {
   error(){ tone(330,0,.12,'triangle',.13); tone(247,.11,.18,'triangle',.13); },
   clear(){ [700,560,440].forEach((f,i)=>tone(f,i*.05,.08,'sine',.08)); },
   chime(){ [523,659,784].forEach((f,i)=>tone(f,i*.09,.28,'sine',.12)); },
-  point(t){ const f={great:1047,ok:784,off:523}[t]; tone(f,0,.14,'triangle',.12); if(t==='great') tone(f*1.5,.06,.16,'sine',.08); },
+  point(t){ const f={great:1047,ok:784,off:523,none:392}[t]; tone(f,0,.14,'triangle',.12); if(t==='great') tone(f*1.5,.06,.16,'sine',.08); },
   result(total){ if(total>=16) [523,659,784,1047].forEach((f,i)=>tone(f,i*.12,i===3?.55:.18,'triangle',.14));
                  else if(total>=13) [523,659,784].forEach((f,i)=>tone(f,i*.11,i===2?.4:.16,'triangle',.13));
                  else [392,523].forEach((f,i)=>tone(f,i*.13,i===1?.35:.16,'triangle',.12)); },
@@ -544,48 +556,64 @@ function renderAll(){ renderFigure(); renderWardrobe(); }
 function toast(en, zh){ SFX.error(); const t=$('toast'); t.innerHTML=`${en}<span class="zh">${zh}</span>`; t.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.display='none',2400); }
 
 function showPicker(){
-  clearTimers(); ['explain','score','start'].forEach(id=>$(id).classList.remove('show'));
+  clearTimers(); stopTimer(); $('timer').classList.remove('show'); $('ready').classList.remove('show'); ['score','start'].forEach(id=>$(id).classList.remove('show'));
   $('pickGrid').innerHTML = ORDER.map(k=>{ const c=CHARS[k]; return `<button class="pick" data-k="${k}"><span class="pn">${c.en}</span><span class="zh pz">${c.zh}</span><span class="pr">${c.role[0]} <span class="zh">${c.role[1]}</span></span></button>`; }).join('');
   document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{ SFX.next(); startDesign(b.dataset.k); });
   $('picker').classList.add('show');
 }
+const TIME_LIMIT = 20;
+let tLeft = TIME_LIMIT, tTimer = null, running = false;
+function stopTimer(){ clearInterval(tTimer); tTimer=null; running=false; }
+function paintTimer(){ $('tSec').textContent = tLeft; $('timer').classList.toggle('low', tLeft<=5); }
 function startDesign(k){
-  cur=k; state=freshState(); tab='hair'; bonus=false;
-  $('picker').classList.remove('show'); renderCard(); renderAll();
+  stopTimer(); cur=k; state=freshState(); tab='hair'; bonus=false;
+  ['picker','score','ready'].forEach(id=>$(id).classList.remove('show')); $('timesUp').classList.remove('show');
+  renderCard(); renderAll(); tLeft=TIME_LIMIT; paintTimer(); $('timer').classList.add('show');
+  $('readyName').textContent = CHARS[k].en; $('readyZh').textContent = CHARS[k].zh;
+  $('ready').classList.add('show');
 }
+function go(){
+  $('ready').classList.remove('show'); SFX.next(); tLeft=TIME_LIMIT; paintTimer(); running=true;
+  tTimer = setInterval(()=>{ tLeft--; paintTimer(); if(tLeft<=5 && tLeft>0) tone(880,0,.08,'sine',.07);
+    if(tLeft<=0){ stopTimer(); SFX.error(); $('timesUp').classList.add('show'); later(()=>{ $('timesUp').classList.remove('show'); showScore(true); }, 1600); } }, 1000);
+}
+$('btnGo').onclick = go;
 
 /* ================= SCORING ================= */
 function matches(list, cat){ const s=state[cat]; return list.some(x=>{ const [i,c]=x.split(':'); return s.item===i && (!c || s.color===c); }); }
 function tierOf(rule, cat){ return matches(rule.great,cat)?'great':(matches(rule.ok,cat)?'ok':'off'); }
-const PTS = {great:3, ok:2, off:1};
-const PCOL = {great:'#2F9E44', ok:'#F08C00', off:'#868E96'};
+const PTS = {great:3, ok:2, off:1, none:0};
+const PCOL = {great:'#2F9E44', ok:'#F08C00', off:'#868E96', none:'#CED4DA'};
 const nm = cat => ITEMS[cat][state[cat].item];
 const col = cat => state[cat].color ? CMAP[state[cat].color] : null;
 function combine(a,b){ if(a==='great'&&b==='great') return 'great'; if(a!=='off'&&b!=='off') return 'ok'; if(a==='great'||b==='great') return 'ok'; return 'off'; }
+const has = cat => !!state[cat].item;
+const colored = cat => has(cat) && (!needsColor(cat,state[cat].item) || cat==='hair' || !!state[cat].color);
+const NOT = (lbl)=>({lbl, pick:['not finished','沒完成'], t:'none', why:['Not finished in time.','時間內沒有完成。']});
 function scoreDesign(){
-  const c = CHARS[cur], rows=[];
-  const tc = state.top.color, mainT = tc===c.color?'great':(c.colorOk.includes(tc)?'ok':'off');
-  const cn = CMAP[c.color];
-  rows.push({lbl:['Main color','主色'], pick:[`${col('top').en} ${nm('top').en.toLowerCase()}`, `${col('top').zh}${nm('top').zh}`], t:mainT,
-    why: mainT==='great'? c.colorWhy : mainT==='ok'? [`This color works, but ${cn.en} would show the ${c.en} better.`,`這個顏色可以，但${cn.zh}更能表現${c.zh}。`] : [`This color doesn't make people think of the ${c.en}.`,`這個顏色不太會讓人想到${c.zh}。`]});
+  const c = CHARS[cur], rows=[]; const cn = CMAP[c.color];
+  if(has('top') && state.top.color){
+    const tc = state.top.color, mainT = tc===c.color?'great':(c.colorOk.includes(tc)?'ok':'off');
+    rows.push({lbl:['Main color','主色'], pick:[`${col('top').en} ${nm('top').en.toLowerCase()}`, `${col('top').zh}${nm('top').zh}`], t:mainT,
+      why: mainT==='great'? c.colorWhy : mainT==='ok'? [`This color works, but ${cn.en} would show the ${c.en} better.`,`這個顏色可以，但${cn.zh}更能表現${c.zh}。`] : [`This color doesn't make people think of the ${c.en}.`,`這個顏色不太會讓人想到${c.zh}。`]});
+  } else rows.push(NOT(['Main color','主色']));
   const used = [...new Set(['top','bottom','shoes','acc'].filter(k=>state[k].item && state[k].color).map(k=>state[k].color))];
-  let ct, cw;
-  if(c.manyColors){ ct = used.length>=3?'great':(used.length===2?'ok':'off');
-    cw = {great:['Lots of colors make the virus look wild!','很多顏色讓病毒看起來更狂野！'], ok:['Try more colors to look wilder.','多用幾種顏色會更狂野。'], off:['Only one color looks too calm for a virus.','只有一種顏色，對病毒來說太安靜了。']}[ct];
-  } else { ct = used.length<=3?'great':(used.length===4?'ok':'off');
-    cw = {great:['Your colors work well together.','你的配色很協調。'], ok:['A lot of colors. Try using fewer.','顏色有點多，試著少用幾種。'], off:['Too many colors! It looks messy.','顏色太多了！看起來很亂。']}[ct]; }
-  rows.push({lbl:['Colors together','整體配色'], pick:[`${used.length} color${used.length>1?'s':''}`, `${used.length} 種顏色`], t:ct, why:cw});
-  const tt = tierOf(c.top,'top');
-  rows.push({lbl:['Top','上衣'], pick:[nm('top').en, nm('top').zh], t:tt, why:c.top.why[tt]});
-  const lt = combine(tierOf(c.low.bottom,'bottom'), tierOf(c.low.shoes,'shoes'));
-  rows.push({lbl:['Bottoms & shoes','下身和鞋子'], pick:[`${nm('bottom').en} + ${nm('shoes').en}`, `${nm('bottom').zh}＋${nm('shoes').zh}`], t:lt, why:c.low.why[lt]});
-  const kt = combine(tierOf(c.look.hair,'hair'), tierOf(c.look.makeup,'makeup'));
-  rows.push({lbl:['Hairstyle & makeup','髮型和妝容'], pick:[`${nm('hair').en} + ${nm('makeup').en}`, `${nm('hair').zh}＋${nm('makeup').zh}`], t:kt, why:c.look.why[kt]});
-  const at = tierOf(c.acc,'acc');
-  rows.push({lbl:['Accessories','配件'], pick:[nm('acc').en, nm('acc').zh], t:at, why:c.acc.why[at]});
+  if(!used.length) rows.push(NOT(['Colors together','整體配色']));
+  else { let ct, cw;
+    if(c.manyColors){ ct = used.length>=3?'great':(used.length===2?'ok':'off');
+      cw = {great:['Lots of colors make the virus look wild!','很多顏色讓病毒看起來更狂野！'], ok:['Try more colors to look wilder.','多用幾種顏色會更狂野。'], off:['Only one color looks too calm for a virus.','只有一種顏色，對病毒來說太安靜了。']}[ct];
+    } else { ct = used.length<=3?'great':(used.length===4?'ok':'off');
+      cw = {great:['Your colors work well together.','你的配色很協調。'], ok:['A lot of colors. Try using fewer.','顏色有點多，試著少用幾種。'], off:['Too many colors! It looks messy.','顏色太多了！看起來很亂。']}[ct]; }
+    rows.push({lbl:['Colors together','整體配色'], pick:[`${used.length} color${used.length>1?'s':''}`, `${used.length} 種顏色`], t:ct, why:cw}); }
+  if(has('top')){ const tt = tierOf(c.top,'top'); rows.push({lbl:['Top','上衣'], pick:[nm('top').en, nm('top').zh], t:tt, why:c.top.why[tt]}); } else rows.push(NOT(['Top','上衣']));
+  if(has('bottom') && has('shoes')){ const lt = combine(tierOf(c.low.bottom,'bottom'), tierOf(c.low.shoes,'shoes'));
+    rows.push({lbl:['Bottoms & shoes','下身和鞋子'], pick:[`${nm('bottom').en} + ${nm('shoes').en}`, `${nm('bottom').zh}＋${nm('shoes').zh}`], t:lt, why:c.low.why[lt]}); } else rows.push(NOT(['Bottoms & shoes','下身和鞋子']));
+  if(has('hair') && has('makeup')){ const kt = combine(tierOf(c.look.hair,'hair'), tierOf(c.look.makeup,'makeup'));
+    rows.push({lbl:['Hairstyle & makeup','髮型和妝容'], pick:[`${nm('hair').en} + ${nm('makeup').en}`, `${nm('hair').zh}＋${nm('makeup').zh}`], t:kt, why:c.look.why[kt]}); } else rows.push(NOT(['Hairstyle & makeup','髮型和妝容']));
+  if(has('acc')){ const at = tierOf(c.acc,'acc'); rows.push({lbl:['Accessories','配件'], pick:[nm('acc').en, nm('acc').zh], t:at, why:c.acc.why[at]}); } else rows.push(NOT(['Accessories','配件']));
   return rows;
 }
-function groupPts(total){ return total>=16?3:(total>=13?2:1); }
+function groupPts(total){ return total>=16?3:(total>=13?2:(total>=1?1:0)); }
 
 /* ================= FLOW ================= */
 function phrase(cat){ const i=nm(cat), c=col(cat); if(!i||!(i.draw||i.front)) return null;
@@ -596,13 +624,9 @@ $('btnDone').onclick = ()=>{
   if(miss){ tab=miss[0]; renderWardrobe(); toast(`Choose your ${miss[1].toLowerCase()} first.`,`請先選${miss[2]}。`); return; }
   const noCol = CATS.find(([k])=>k!=='hair' && needsColor(k,state[k].item) && !state[k].color);
   if(noCol){ tab=noCol[0]; renderWardrobe(); toast(`Choose a color for your ${noCol[1].toLowerCase()}.`,`請幫${noCol[2]}選顏色。`); return; }
-  SFX.chime();
-  $('pattern').innerHTML = `I chose <span class="blank1">&nbsp;</span> because <span class="blank2">&nbsp;</span>.`;
-  $('yourPicks').innerHTML = ['top','bottom','shoes','hair','makeup','acc'].map(phrase).filter(Boolean).map(p=>`<span class="chip">${p[0]} <span class="zh">${p[1]}</span></span>`).join('');
-  $('explain').classList.add('show');
+  stopTimer(); SFX.chime(); bonus=false; showScore(true);
 };
-$('btnClear').onclick = ()=>{ SFX.clear(); state=freshState(); tab='hair'; renderAll(); };
-$('btnShowScore').onclick = ()=>{ $('explain').classList.remove('show'); bonus=false; showScore(true); };
+$('btnRestart').onclick = ()=>{ SFX.clear(); startDesign(cur); };
 function showScore(animate){
   clearTimers();
   const c=CHARS[cur], rows=scoreDesign();
@@ -615,7 +639,7 @@ function showScore(animate){
   const finish = ()=>{
     $('total').innerHTML = `${total}<small> / 20</small>`;
     $('rating').innerHTML = `${rating[0]}<span class="zh">${rating[1]}</span>`;
-    $('gp').style.background = gcol; $('gp').innerHTML = `<span class="st">${'★'.repeat(gp)}</span> +${gp} point${gp>1?'s':''} <span class="zh">組別加${gp}分</span>`;
+    $('gp').style.background = gcol||'#CED4DA'; $('gp').innerHTML = gp ? `<span class="st">${'★'.repeat(gp)}</span> +${gp} point${gp>1?'s':''} <span class="zh">組別加${gp}分</span>` : `Try again! <span class="zh">再試一次！</span>`;
     $('gp').style.visibility='visible'; $('rating').style.visibility='visible';
   };
   $('btnBonus').classList.toggle('used', bonus);
