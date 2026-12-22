@@ -48,6 +48,16 @@
   #ready .secs .zh{display:block; font-size:2rem; color:var(--grey);}
   #btnGo{background:var(--green); font-size:2.6rem; padding:.8rem 3rem;}
   #timesUp{position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:20; background:rgba(0,0,0,.55);}
+  #final .panel{width:94vw; text-align:center; border-color:var(--green); max-height:none; transform-origin:center center;}
+  #final h2{font-family:var(--head); font-weight:normal; font-size:3.6rem; margin:.2rem 0 0;}
+  #final h2 .zh{display:block; font-size:2.5rem; color:var(--navy);}
+  #gallery{display:flex; flex-wrap:wrap; justify-content:center; gap:.8rem; margin:1.2rem 0;}
+  .gcard{width:11.5rem; background:#F8F9FA; border-radius:1rem; padding:.5rem; font-weight:bold; font-size:1.3rem;}
+  .gcard svg{width:100%; height:auto; max-height:30vh;}
+  .gcard .zh{display:block; font-size:1.2rem; color:var(--navy);}
+  .gcard .gs{font-size:1.8rem; color:var(--green);}
+  .gcard .gp{display:inline-block; margin-top:.2rem; color:#fff; border-radius:1rem; padding:.1rem .7rem; font-size:1.2rem;}
+  #btnFinish,#btnFinish2{background:var(--navy);} #btnPlayAgain{background:var(--orange);}
   #timesUp.show{display:flex;} #timesUp div{background:#E03131; color:#fff; font-size:5rem; font-weight:bold; border-radius:2rem; padding:1rem 3rem; text-align:center;}
   #timesUp .zh{display:block; font-size:3.4rem;}
   #btnDone{background:var(--green); padding-left:2.2rem; padding-right:2.2rem;}
@@ -216,7 +226,7 @@
   <div id="topbar">
     <button class="bigbtn" id="btnChars">Characters<span class="zh">選角色</span></button>
     <div id="title">Costume Designer Challenge<span class="zh">服裝設計師挑戰</span></div>
-    <div style="justify-self:end; display:flex; gap:.6rem;"><button class="bigbtn" id="btnMusic">🎵<span class="zh">音樂</span></button><button class="bigbtn" id="btnSound">🔊<span class="zh">音效</span></button></div>
+    <div style="justify-self:end; display:flex; gap:.6rem;"><button class="bigbtn" id="btnFinish">🏁 Finish<span class="zh">結束遊戲</span></button><button class="bigbtn" id="btnMusic">🎵<span class="zh">音樂</span></button><button class="bigbtn" id="btnSound">🔊<span class="zh">音效</span></button></div>
   </div>
   <div id="main">
     <div id="card">
@@ -225,7 +235,7 @@
       <div id="traits"></div>
     </div>
     <div id="center">
-      <div id="timer">⏱ <span id="tSec">20</span></div>
+      <div id="timer">⏱ <span id="tSec">30</span></div>
       <div id="figWrap"></div>
       <div id="actions">
         <button class="bigbtn" id="btnRestart">↺ Restart<span class="zh">重來</span></button>
@@ -269,7 +279,7 @@
   <div id="scoreBtns">
     <div style="display:flex; gap:1rem;"><button class="bigbtn" id="btnBonus">+2 Great reason!<span class="zh">理由很棒！</span></button>
     <button class="bigbtn" id="btnSave">💾 Save my design<span class="zh">儲存我的設計</span></button></div>
-    <div style="display:flex; gap:1rem;"><button class="bigbtn" id="btnOther">Other characters<span class="zh">其他角色</span></button>
+    <div style="display:flex; gap:1rem;"><button class="bigbtn" id="btnFinish2">🏁 Finish<span class="zh">結束遊戲</span></button><button class="bigbtn" id="btnOther">Other characters<span class="zh">其他角色</span></button>
     <button class="bigbtn" id="btnAgain">Design again<span class="zh">再設計一次</span></button></div>
   </div>
 </div></div>
@@ -282,8 +292,13 @@
 </div></div>
 <div class="ov" id="ready"><div class="panel">
   <h2 id="readyName"></h2><span class="rz zh" id="readyZh"></span>
-  <div class="secs">You have <b>20</b> seconds!<span class="zh">你有 20 秒！</span></div>
+  <div class="secs">You have <b>30</b> seconds!<span class="zh">你有 30 秒！</span></div>
   <button class="bigbtn" id="btnGo">Start ▶<span class="zh">開始</span></button>
+</div></div>
+<div class="ov" id="final"><div class="panel">
+  <h2>Great job, designers!<span class="zh">設計師們，做得好！</span></h2>
+  <div id="gallery"></div>
+  <button class="bigbtn" id="btnPlayAgain">Play again<span class="zh">再玩一次</span></button>
 </div></div>
 <div id="timesUp"><div>Time's up!<span class="zh">時間到！</span></div></div>
 <div id="toast"></div>
@@ -413,6 +428,11 @@ const SFX = {
   error(){ tone(330,0,.12,'triangle',.13); tone(247,.11,.18,'triangle',.13); },
   clear(){ [700,560,440].forEach((f,i)=>tone(f,i*.05,.08,'sine',.08)); },
   chime(){ [523,659,784].forEach((f,i)=>tone(f,i*.09,.28,'sine',.12)); },
+  tick(){ tone(1200,0,.03,'sine',.025); },
+  beep(){ tone(880,0,.1,'sine',.08); tone(1320,0,.06,'sine',.03); },
+  start(){ [523,659,784].forEach((f,i)=>tone(f,i*.07,.16,'triangle',.1)); tone(1047,.21,.3,'sine',.09); },
+  timesup(){ [784,659,523,392].forEach((f,i)=>tone(f,i*.12,.28,'triangle',.12)); },
+  finale(){ [523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,i===5?.7:.18,'triangle',.12)); },
   point(t){ const f={great:1047,ok:784,off:523,none:392}[t]; tone(f,0,.14,'triangle',.12); if(t==='great') tone(f*1.5,.06,.16,'sine',.08); },
   result(total){ if(total>=16) [523,659,784,1047].forEach((f,i)=>tone(f,i*.12,i===3?.55:.18,'triangle',.14));
                  else if(total>=13) [523,659,784].forEach((f,i)=>tone(f,i*.11,i===2?.4:.16,'triangle',.13));
@@ -561,7 +581,7 @@ function showPicker(){
   document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{ SFX.next(); startDesign(b.dataset.k); });
   $('picker').classList.add('show');
 }
-const TIME_LIMIT = 20;
+const TIME_LIMIT = 30;
 let tLeft = TIME_LIMIT, tTimer = null, running = false;
 function stopTimer(){ clearInterval(tTimer); tTimer=null; running=false; }
 function paintTimer(){ $('tSec').textContent = tLeft; $('timer').classList.toggle('low', tLeft<=5); }
@@ -573,9 +593,9 @@ function startDesign(k){
   $('ready').classList.add('show');
 }
 function go(){
-  $('ready').classList.remove('show'); SFX.next(); tLeft=TIME_LIMIT; paintTimer(); running=true;
-  tTimer = setInterval(()=>{ tLeft--; paintTimer(); if(tLeft<=5 && tLeft>0) tone(880,0,.08,'sine',.07);
-    if(tLeft<=0){ stopTimer(); SFX.error(); $('timesUp').classList.add('show'); later(()=>{ $('timesUp').classList.remove('show'); showScore(true); }, 1600); } }, 1000);
+  $('ready').classList.remove('show'); SFX.start(); tLeft=TIME_LIMIT; paintTimer(); running=true;
+  tTimer = setInterval(()=>{ tLeft--; paintTimer(); if(tLeft<=5 && tLeft>0) SFX.beep(); else if(tLeft>5) SFX.tick();
+    if(tLeft<=0){ stopTimer(); SFX.timesup(); $('timesUp').classList.add('show'); later(()=>{ $('timesUp').classList.remove('show'); showScore(true); }, 1600); } }, 1000);
 }
 $('btnGo').onclick = go;
 
@@ -627,9 +647,20 @@ $('btnDone').onclick = ()=>{
   stopTimer(); SFX.chime(); bonus=false; showScore(true);
 };
 $('btnRestart').onclick = ()=>{ SFX.clear(); startDesign(cur); };
+const designs=[]; let curDesign=null;
+function fitPanel(sel){ const p=document.querySelector(sel); p.style.transform='none'; const h=Math.max(p.offsetHeight,p.scrollHeight)+18, r=Math.min(1,(window.innerHeight*0.95)/h); p.style.transform = r<1?`scale(${r})`:'none'; }
+const GPCOL={0:'#CED4DA',1:'#868E96',2:'#F08C00',3:'#2F9E44'};
+function showFinal(){
+  if(!designs.length){ toast('No designs yet. Finish at least one design.','還沒有設計，請先完成一個設計。'); return; }
+  stopTimer(); clearTimers(); ['score','picker','ready','start'].forEach(id=>$(id).classList.remove('show'));
+  $('gallery').innerHTML = designs.map(d=>{ const c=CHARS[d.cur], gp=groupPts(d.total); return `<div class="gcard">${d.svg}${c.en}<span class="zh">${c.zh}</span><div class="gs">${d.total}</div><span class="gp" style="background:${GPCOL[gp]}">${gp}分 ${'⭐'.repeat(gp)}</span></div>`; }).join('');
+  $('toast').style.display='none'; SFX.finale(); $('final').classList.add('show'); fitPanel('#final .panel');
+}
+$('btnFinish').onclick=showFinal; $('btnFinish2').onclick=showFinal;
+$('btnPlayAgain').onclick=()=>{ designs.length=0; $('final').classList.remove('show'); SFX.next(); showPicker(); };
 function fitScore(){ const p=document.querySelector('#score .panel'); p.style.transform='none';
   const avail=window.innerHeight*0.95, h=Math.max(p.offsetHeight,p.scrollHeight)+18; const r=Math.min(1, avail/h); p.style.transform = r<1 ? `scale(${r})` : 'none'; }
-window.addEventListener('resize', ()=>{ if($('score').classList.contains('show')) fitScore(); });
+window.addEventListener('resize', ()=>{ if($('score').classList.contains('show')) fitScore(); if($('final').classList.contains('show')) fitPanel('#final .panel'); });
 function showScore(animate){
   clearTimers();
   const c=CHARS[cur], rows=scoreDesign();
@@ -638,6 +669,7 @@ function showScore(animate){
   $('scoreWho').innerHTML = `${c.en} <span class="zh">${c.zh}</span>`;
   const rating = total>=16 ? ['Amazing designer!','超棒的設計師！'] : total>=13 ? ['Great design!','很棒的設計！'] : ['Good try!','不錯的嘗試！'];
   $('rows').innerHTML = rows.map((r,k)=>`<div class="row ${animate?'hidden':''}" id="row${k}"><div class="pts" style="background:${PCOL[r.t]}">+${PTS[r.t]}</div><div><div class="rowLbl">${r.lbl[0]} <span class="zh">${r.lbl[1]}</span> · <b>${r.pick[0]}</b> <span class="zh">${r.pick[1]}</span></div><div class="rowEn">${r.why[0]}</div><div class="rowZh zh">${r.why[1]}</div></div></div>`).join('');
+  if(animate){ curDesign={cur, svg:figureSVG(), total}; designs.push(curDesign); } else if(curDesign){ curDesign.total=total; }
   const gp = groupPts(total), gcol = {3:'#2F9E44',2:'#F08C00',1:'#868E96'}[gp];
   const finish = ()=>{
     $('total').innerHTML = `${total}<small> / 20</small>`;
