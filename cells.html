@@ -124,7 +124,7 @@
   #btnShowScore{background:var(--blue); font-size:1.9rem;}
   #btnShowScore .zh{font-size:1.75rem;}
 
-  #score .panel{width:96vw; max-height:96vh; padding:1.6rem 2rem 1.4rem; overflow:auto;}
+  #score .panel{width:96vw; max-height:none; padding:1.6rem 2rem 1.4rem; transform-origin:center center;}
   #scoreHead{display:flex; align-items:center; gap:1.5rem; margin-bottom:1rem;}
   #scoreFig{width:10rem; flex:none;}
   #scoreFig svg{width:100%; height:auto; max-height:24vh;}
@@ -627,6 +627,9 @@ $('btnDone').onclick = ()=>{
   stopTimer(); SFX.chime(); bonus=false; showScore(true);
 };
 $('btnRestart').onclick = ()=>{ SFX.clear(); startDesign(cur); };
+function fitScore(){ const p=document.querySelector('#score .panel'); p.style.transform='none';
+  const avail=window.innerHeight*0.95, h=Math.max(p.offsetHeight,p.scrollHeight)+18; const r=Math.min(1, avail/h); p.style.transform = r<1 ? `scale(${r})` : 'none'; }
+window.addEventListener('resize', ()=>{ if($('score').classList.contains('show')) fitScore(); });
 function showScore(animate){
   clearTimers();
   const c=CHARS[cur], rows=scoreDesign();
@@ -644,7 +647,7 @@ function showScore(animate){
   };
   $('btnBonus').classList.toggle('used', bonus);
   $('btnBonus').innerHTML = bonus ? `✓ +2 Great reason!<span class="zh">理由很棒！</span>` : `+2 Great reason!<span class="zh">理由很棒！</span>`;
-  $('score').classList.add('show');
+  $('score').classList.add('show'); fitScore();
   if(animate){
     $('total').innerHTML = `0<small> / 20</small>`; $('gp').style.visibility='hidden'; $('rating').style.visibility='hidden';
     let run=0;
