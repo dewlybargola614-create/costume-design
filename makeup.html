@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Makeup Artist Challenge</title>
+<style>
+  :root{--ink:#1E1E1E;--grey:#7F7F7F;--line:#E3E8EF;--red:#E03131;--orange:#E8590C;--green:#2F9E44;--blue:#1C7ED6;--purple:#7048E8;--pink:#D6336C;--teal:#0B8494;--navy:#002060;
+    --body:"Century Gothic","URW Gothic","Avant Garde","Questrial",Arial,sans-serif;--head:"Times New Roman",Georgia,serif;--zh:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans CJK TC","Noto Sans TC",sans-serif;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:clamp(7px,min(1vw,1.76vh),24px)}
+  body{margin:0;height:100vh;height:100dvh;overflow:hidden;color:var(--ink);font-family:var(--body);background:#fff linear-gradient(#EEF1F5 1px,transparent 1px);background-image:linear-gradient(#EEF1F5 1px,transparent 1px),linear-gradient(90deg,#EEF1F5 1px,transparent 1px);background-size:3rem 3rem;user-select:none;-webkit-user-select:none}
+  .zh{font-family:var(--zh);font-weight:bold}
+  button{font-family:inherit;cursor:pointer;border:none;touch-action:manipulation;color:inherit}
+  .btn{border-radius:2.4rem;padding:.6rem 2rem;font-size:1.9rem;font-weight:bold;color:#fff;line-height:1.15;box-shadow:0 .3rem 0 rgba(0,0,0,.18)}
+  .btn .zh{font-size:1.6rem;margin-left:.5rem}
+  .btn:active{transform:translateY(.2rem);box-shadow:none}
+  #game{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:.8rem 1.4rem 1rem;gap:.7rem}
+  #top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+  #title{font-family:var(--head);font-size:2.9rem;color:var(--navy);text-align:center;line-height:1}
+  #title .zh{font-size:1.6rem;color:var(--grey);margin-left:.8rem}
+  .small{font-size:1.4rem;padding:.45rem 1.2rem}
+  #main{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:24% 1fr 38%;gap:1.4rem;min-height:0}
+  /* left card */
+  #card{align-self:center;display:flex;flex-direction:column;gap:1.1rem;text-align:center;background:#fff;border:3px solid var(--line);border-radius:1.8rem;padding:1.4rem 1.2rem}
+  #cName{font-family:var(--head);font-size:3.5rem;line-height:1}
+  #cZh{font-size:2.1rem;color:var(--grey);margin-top:.3rem}
+  #mission{font-size:1.9rem;font-weight:bold}
+  .adj{display:inline-block;color:#fff;border-radius:3rem;padding:.4rem 1.6rem;font-weight:bold;font-size:3.1rem;line-height:1.15}
+  .adj .zh{font-size:2rem;margin-left:.6rem}
+  #timer{align-self:center;width:9.5rem;height:9.5rem;position:relative}
+  #timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+  #timer b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4rem}
+  #timer.hot b{color:var(--red);animation:pulse 1s infinite}
+  @keyframes pulse{50%{transform:scale(1.18)}}
+  /* face */
+  #mid{display:flex;flex-direction:column;align-items:center;min-height:0;gap:.6rem;position:relative}
+  #mirror{flex:1;min-height:0;aspect-ratio:600/680;max-width:100%;border-radius:2.2rem;background:#3B3F46;padding:1.5rem;position:relative;box-shadow:0 .5rem 1.2rem rgba(0,0,0,.2)}
+  #mirror>svg{width:100%;height:100%;display:block;border-radius:1.2rem;background:#E9F0F6}
+  .bulb{position:absolute;width:1.05rem;height:1.05rem;border-radius:50%;background:#FFE680;box-shadow:0 0 .8rem #FFD43B;transform:translate(-50%,-50%)}
+  #say{position:absolute;top:2.4rem;left:50%;transform:translateX(-50%);white-space:nowrap;background:#FFFF00;color:#000;font-weight:bold;font-size:2.5rem;border-radius:1rem;padding:.3rem 1.3rem;opacity:0;pointer-events:none;z-index:3}
+  #say.pop{animation:say 1.9s}
+  @keyframes say{0%{opacity:0;transform:translateX(-50%) scale(.6)}12%{opacity:1;transform:translateX(-50%) scale(1.08)}20%,80%{opacity:1;transform:translateX(-50%)}100%{opacity:0}}
+  /* tools */
+  #kit{align-self:center;display:flex;flex-direction:column;gap:1rem;background:#fff;border:3px solid var(--line);border-radius:1.8rem;padding:1.2rem}
+  #rule{text-align:center;font-weight:bold;font-size:2.1rem}
+  #rule .zh{font-size:1.6rem;color:var(--grey);margin-left:.5rem}
+  #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+  .tab{position:relative;border-radius:1.1rem;padding:.6rem .2rem;font-size:1.75rem;font-weight:bold;color:#fff;opacity:.72;line-height:1.15}
+  .tab .zh{display:block;font-size:1.45rem}
+  .tab.on{opacity:1;outline:.35rem solid #FFD43B}
+  .tab.set::after{content:"✓";position:absolute;top:-.6rem;right:-.4rem;width:2rem;height:2rem;border-radius:50%;background:#2F9E44;color:#fff;font-size:1.35rem;display:flex;align-items:center;justify-content:center}
+  #items{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;min-height:27rem;align-content:start}
+  .item{background:#F8F9FA;border:.3rem solid #E9ECEF;border-radius:1.2rem;padding:.4rem .3rem .5rem;font-size:1.55rem;font-weight:bold;line-height:1.15}
+  .item svg{width:100%;height:7.6rem;display:block;border-radius:.8rem;pointer-events:none;margin-bottom:.3rem}
+  .item .zh{display:block;font-size:1.3rem;color:#6b6b6b}
+  .item.on{border-color:var(--blue);background:#E7F5FF}
+  /* overlays */
+  .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:10;background:rgba(0,0,0,.72)}
+  .ov.show{display:flex}
+  .panel{background:#fff;border-radius:2rem;padding:2.2rem 3rem;text-align:center;max-width:95vw;max-height:96vh}
+  h1,h2{font-family:var(--head);font-weight:normal;margin:0;color:var(--navy);line-height:1.05}
+  #start{background:#fff linear-gradient(#EEF1F5 1px,transparent 1px);background-image:linear-gradient(#EEF1F5 1px,transparent 1px),linear-gradient(90deg,#EEF1F5 1px,transparent 1px);background-size:3rem 3rem;flex-direction:column;gap:2.2rem}
+  #start h1{font-size:6.6rem} #start .sub{font-size:3.4rem;color:var(--grey);text-align:center}
+  #heads{display:flex;gap:1.6rem} #heads svg{width:16rem;height:18.2rem;border-radius:1.6rem;background:#E9F0F6;box-shadow:0 .3rem .8rem rgba(0,0,0,.15)}
+  .steps{display:flex;gap:2.4rem}
+  .step{display:flex;align-items:center;gap:.9rem;font-size:2rem;font-weight:bold;text-align:left}
+  .step i{font-style:normal;flex:none;width:3.6rem;height:3.6rem;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center}
+  .step .zh{display:block;font-size:1.6rem;color:var(--grey)}
+  .go{background:var(--green);font-size:2.8rem;padding:.8rem 3.4rem} .go .zh{font-size:2.2rem}
+  /* picker */
+  #pick .panel{padding:2rem 2.6rem}
+  #pick h2{font-size:3.8rem} #pick h2 .zh{font-size:2rem;color:var(--grey);margin-left:.8rem}
+  #grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1.1rem;margin:1.6rem 0}
+  .pc{background:#fff;border:.45rem solid var(--line);border-radius:1.6rem;padding:.7rem;width:13.6rem;font-family:var(--head);font-size:2.3rem;line-height:1.05}
+  .pc svg{width:100%;height:12rem;border-radius:1rem;background:#2B2F36;display:block;margin-bottom:.6rem}
+  .pc .zh{display:block;font-size:1.6rem;color:var(--grey);margin-top:.2rem}
+  .pc.lit{border-color:#FFD43B;background:#FFF9DB;transform:scale(1.06)}
+  .pc.done{opacity:.28}
+  .row{display:flex;gap:1.2rem;justify-content:center;align-items:center}
+  /* stage */
+  #stage{background:#14080c;overflow:hidden}
+  #floor{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(#8a5a34,#5c3a20)}
+  #beam{position:absolute;top:0;left:50%;width:76vw;height:100%;transform:translateX(-50%);background:linear-gradient(rgba(255,244,190,.75),rgba(255,244,190,.12));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+  #star{position:relative;height:70vh;margin-top:3vh;z-index:2;filter:drop-shadow(0 1rem 1.4rem rgba(0,0,0,.6))} #star svg{height:100%;width:auto}
+  .cur{position:absolute;top:0;bottom:0;width:51%;z-index:4;transition:transform 1.5s cubic-bezier(.5,0,.3,1);background:repeating-linear-gradient(90deg,#7d0f1d 0,#b3192c 2.4rem,#d4283d 3.6rem,#a01526 5rem,#7d0f1d 6.4rem);border-bottom:1.4rem solid #E9B949}
+  #cl{left:0} #cr{right:0}
+  #stage.open #cl{transform:translateX(-86%)} #stage.open #cr{transform:translateX(86%)}
+  #line{position:absolute;top:4.5vh;left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;background:#fff;border-radius:2rem;padding:.8rem 2.6rem;font-size:4.6rem;font-weight:bold;box-shadow:0 .5rem 1.4rem rgba(0,0,0,.4)}
+  #line .bl{display:inline-block;min-width:13rem;text-align:center;border-bottom:.4rem solid #000;line-height:1.05}
+  #line .an{background:#FFFF00;padding:0 .8rem}
+  #stBtns{position:absolute;bottom:5vh;left:0;right:0;z-index:6}
+  .words{display:flex;gap:1rem;justify-content:center;margin-bottom:1.6rem}
+  .words span{color:#fff;border-radius:2rem;padding:.4rem 1.4rem;font-size:2.1rem;font-weight:bold}
+  .words .zh{padding:0;font-size:1.7rem;margin-left:.4rem}
+  #stage.open .words{display:none}
+  .conf{position:absolute;top:-3vh;width:1.2rem;height:2rem;z-index:5;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
+  /* score */
+  #score .panel{width:92vw;display:grid;grid-template-columns:27% 1fr;gap:2.2rem;padding:1.8rem 2.2rem;text-align:left}
+  #sFace svg{width:100%;height:auto;max-height:62vh;border-radius:1.4rem;background:#2B2F36}
+  #sPts{text-align:center;font-size:2.4rem;font-weight:bold;color:#fff;border-radius:2.4rem;padding:.5rem;margin-top:1rem}
+  #sHead{font-size:2.8rem;font-weight:bold;margin-bottom:.8rem;display:flex;justify-content:space-between;align-items:center}
+  #sHead .zh{font-size:1.9rem;color:var(--grey);display:block}
+  #sTot{color:var(--green);font-size:4rem;white-space:nowrap}
+  .sr{display:grid;grid-template-columns:19rem 1fr 6.4rem;align-items:center;gap:1rem;border-top:2px solid var(--line);padding:.62rem 0;font-size:1.75rem}
+  .sr .k{color:#fff;border-radius:2rem;padding:.3rem 1rem;font-weight:bold;text-align:center}
+  .sr .k .zh{font-size:1.35rem;margin-left:.3rem}
+  .sr .tip{color:var(--grey);font-size:1.6rem;margin-left:.8rem}
+  .sr .p{font-size:2rem;text-align:right;letter-spacing:.1rem}
+  #final h2{font-size:4rem} #gal{display:flex;gap:1.2rem;justify-content:center;margin:1.8rem 0;flex-wrap:wrap}
+  #gal div{width:14rem;font-weight:bold;font-size:1.7rem} #gal svg{width:100%;height:15.8rem;border-radius:1.2rem;background:#2B2F36;display:block;margin-bottom:.5rem}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="top"><div><button class="btn small" id="bChars" style="background:var(--navy)">Characters<span class="zh">選角色</span></button></div>
+    <div id="title">Makeup Artist Challenge<span class="zh">化妝師挑戰</span></div>
+    <div style="text-align:right"><button class="btn small" id="bSound" style="background:#868E96">🔊</button> <button class="btn small" id="bFin" style="background:var(--navy)">Finish<span class="zh">結束</span></button></div></div>
+  <div id="main">
+    <div id="card"><div><div id="cName"></div><div id="cZh" class="zh"></div></div><div id="mission"></div><div id="timer"></div></div>
+    <div id="mid"><div id="say"></div><div id="mirror"></div><div class="row"><button class="btn small" id="bReset" style="background:#868E96">↺ Restart<span class="zh">重來</span></button><button class="btn" id="bDone" style="background:var(--green)">Done!<span class="zh">完成！</span></button></div></div>
+    <div id="kit"><div id="rule">Say it, then tap it!<span class="zh">先說，再點！</span></div><div id="tabs"></div><div id="items"></div></div>
+  </div>
+</div>
+<div class="ov show" id="start"><div><h1>Makeup Artist Challenge</h1><div class="sub zh">化妝師挑戰</div></div><div id="heads"></div>
+  <div class="steps"><div class="step"><i style="background:var(--orange)">1</i><div>Get a character<span class="zh">抽一個角色</span></div></div><div class="step"><i style="background:var(--pink)">2</i><div>Do the makeup<span class="zh">幫角色化妝</span></div></div><div class="step"><i style="background:var(--purple)">3</i><div>Open the curtain<span class="zh">打開布幕</span></div></div></div>
+  <button class="btn go" id="bStart">Start ▶<span class="zh">開始</span></button></div>
+<div class="ov" id="pick"><div class="panel"><h2>Who is your character?<span class="zh">你的角色是誰？</span></h2><div id="grid"></div><button class="btn go" id="bSpin" style="background:var(--purple)">Spin!<span class="zh">抽角色！</span></button></div></div>
+<div class="ov" id="stage"><div id="beam"></div><div id="floor"></div><div id="star"></div><div class="cur" id="cl"></div><div class="cur" id="cr"></div><div id="line"></div>
+  <div id="stBtns"><div class="words" id="words"></div><div class="row"><button class="btn go" id="bOpen" style="background:var(--orange)">Open the curtain!<span class="zh">打開布幕！</span></button><button class="btn go" id="bScore">See the score<span class="zh">看分數</span></button></div></div></div>
+<div class="ov" id="score"><div class="panel"><div><div id="sFace"></div><div id="sPts"></div></div><div><div id="sHead"></div><div id="rows"></div><div class="row" style="margin-top:1.2rem"><button class="btn" id="bAgain" style="background:#868E96">Try again<span class="zh">再試一次</span></button><button class="btn" id="bNext" style="background:var(--green)">Next group ▶<span class="zh">下一組</span></button></div></div></div></div>
+<div class="ov" id="final"><div class="panel"><h2>Great job, makeup artists!</h2><div class="zh" style="font-size:2.2rem;color:var(--grey)">各位化妝師，做得好！</div><div id="gal"></div><button class="btn go" id="bNew">Play again<span class="zh">再玩一次</span></button></div></div>
+<script>
+/* ============ FACE ============ */
+const SKINS={natural:['#F3CDAA','#DDA57E'],tan:['#D9A272','#B57B4C'],white:['#FAF7F4','#CFC8CC'],gray:['#C6CBC8','#959E9B'],green:['#A9CF9A','#72A066']};
+const mir=s=>s+`<g transform="translate(600,0) scale(-1,1)">${s}</g>`;
+const EYE='M178,360 Q220,322 270,362 Q224,386 178,360 Z';
+const SHC={brown:'#8B5A3C',black:'#1b1b1f',purple:'#7B2FBE',blue:'#1C7ED6',red:'#D0202E'};
+const LIPC={pink:'#E8799B',red:'#D3122A',darkred:'#6E0A1E',black:'#17151a',pale:'#D9C3C4',smile:'#E01B2D'};
+let uid=0;
+function face(m={},o={}){ // m = makeup choices, o = {c:character id dressed}
+  const id='f'+(uid++), sk=SKINS[m.foundation]||SKINS.natural, S=sk[0], D=sk[1], dark=m.foundation==='gray'||m.foundation==='green';
+  const LINE='#3a2b2b', c=o.c;
+  const F='M134,330 C132,190 200,128 300,128 C400,128 468,190 466,330 C464,430 432,512 378,566 C342,600 258,600 222,566 C168,512 136,430 134,330 Z';
+  let d=`<defs><clipPath id="${id}e"><path d="${EYE}"/></clipPath><clipPath id="${id}f"><path d="${F}"/></clipPath><filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter><filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter><filter id="${id}t" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>`;
+  const back=c?DRESS[c].back||'':'<path d="M128,330 C112,150 190,78 300,78 C410,78 488,150 472,330 Z" fill="#4A332A"/>';
+  let s=back;
+  // shoulders, neck, ears
+  s+=`<path d="M236,520 L236,620 Q230,650 60,680 L60,700 L540,700 L540,680 Q370,650 364,620 L364,520 Z" fill="${D}"/><path d="M60,690 Q230,655 236,618 Q300,668 364,618 Q370,655 540,690 L540,720 L60,720 Z" fill="${S}"/>`;
+  s+=c?(DRESS[c].body||''):'<path d="M30,720 Q60,668 176,658 Q300,730 424,658 Q540,668 570,720 Z" fill="#fff" stroke="#CED4DA" stroke-width="3"/>';
+  s+=mir(`<path d="M140,330 Q108,310 112,356 Q116,408 146,412 Z" fill="${S}" stroke="${D}" stroke-width="3"/><path d="M134,345 Q122,346 127,372" stroke="${D}" stroke-width="4" fill="none"/>`);
+  s+=`<path d="${F}" fill="${S}"/><g clip-path="url(#${id}f)"><path d="M466,300 C464,430 432,512 378,566 L300,610 L480,610 Z" fill="${D}" opacity=".22" filter="url(#${id}s)"/>`;
+  // contour
+  const T=m.contour, sh=m.foundation==='white'?'#7d6f7c':'#8a5236';
+  if(T==='soft')s+=mir(`<path d="M136,420 Q190,430 214,470 Q170,470 150,470 Z" fill="${sh}" opacity=".45" filter="url(#${id}b)"/><path d="M283,372 Q277,410 280,440" stroke="${sh}" stroke-width="9" opacity=".35" fill="none" filter="url(#${id}b)"/>`);
+  if(T==='cheekbones')s+=mir(`<path d="M126,404 Q190,424 236,482 Q180,482 158,530 Z" fill="${sh}" opacity=".85" filter="url(#${id}b)"/><path d="M281,368 Q274,410 278,446" stroke="${sh}" stroke-width="11" opacity=".55" fill="none" filter="url(#${id}b)"/><path d="M134,250 Q150,170 230,136 L130,130 Z" fill="${sh}" opacity=".45" filter="url(#${id}b)"/>`);
+  if(T==='darkcircles')s+=mir(`<path d="M176,368 Q222,392 272,370 Q262,418 222,418 Q186,414 176,368 Z" fill="#5b4a72" opacity=".72" filter="url(#${id}t)"/><path d="M150,440 Q190,450 206,500 Q170,490 152,470 Z" fill="#6b6170" opacity=".45" filter="url(#${id}b)"/>`);
+  if(T==='wrinkles')s+=`<g stroke="${sh}" fill="none" stroke-linecap="round" opacity=".85"><path d="M208,204 Q300,184 392,204 M196,234 Q300,212 404,234 M222,176 Q300,160 378,176" stroke-width="5"/>${mir('<path d="M160,350 L138,338 M160,364 L136,366 M164,378 L142,392" stroke-width="4.5"/><path d="M252,436 Q216,470 220,520" stroke-width="7"/><path d="M190,398 Q224,414 258,398 M198,412 Q224,424 250,412" stroke-width="4"/><path d="M286,262 L290,292" stroke-width="4.5"/><path d="M236,536 Q232,556 246,570" stroke-width="5"/><path d="M164,450 Q176,480 176,506" stroke-width="4"/>')}</g>`;
+  // blush
+  const B=m.blush;
+  if(B==='pink'||B==='orange')s+=mir(`<ellipse cx="184" cy="438" rx="44" ry="30" fill="${B==='pink'?'#F0567F':'#F07A2E'}" opacity=".62" filter="url(#${id}b)"/>`);
+  if(B==='circles')s+=mir('<circle cx="186" cy="446" r="37" fill="#E8283C"/>');
+  // eyeshadow
+  const E=SHC[m.eyeshadow]?m.eyeshadow:'';
+  if(E){s+=mir(`<path d="M160,364 Q168,306 222,294 Q276,298 284,356 Q224,316 176,366 Z" fill="${SHC[E]}" opacity=".9" filter="url(#${id}t)"/>`);
+    if(E==='black'||E==='red')s+=mir(`<path d="M168,362 Q222,404 280,366 Q224,424 168,362 Z" fill="${SHC[E]}" opacity=".8" filter="url(#${id}t)"/>`);}
+  s+='</g>';
+  // eyes
+  s+=mir(`<path d="${EYE}" fill="#fff"/>`);
+  for(const x of [224,376])s+=`<g ${x>300?'transform="translate(152,0)"':''}><g clip-path="url(#${id}e)"><circle cx="224" cy="354" r="21" fill="#5A3A26"/><circle cx="224" cy="354" r="10" fill="#120b08"/></g><circle cx="231" cy="347" r="5" fill="#fff"/></g>`;
+  s=s.replace('transform="translate(152,0)"','transform="translate(152,0)" data-r="1"');
+  s+=mir(`<path d="M174,362 Q218,318 272,363" stroke="#241814" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M178,361 Q224,388 270,363" stroke="#6b4a3c" stroke-width="2.5" fill="none"/><path d="M186,341 Q222,310 262,338" stroke="${D}" stroke-width="3" fill="none" opacity=".9"/><path d="M176,360 L162,350 M184,349 L172,337" stroke="#241814" stroke-width="4" stroke-linecap="round"/>`);
+  // brows
+  const W=m.eyebrows,bk='#2a1b14';
+  s+=mir({thin:`<path d="M166,300 Q212,262 270,294" stroke="${bk}" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    thick:`<path d="M160,306 Q200,262 274,284 L274,308 Q206,290 160,306 Z" fill="${bk}"/>`,
+    angry:`<path d="M156,268 Q210,268 282,318 L276,338 Q214,292 158,284 Z" fill="${bk}"/>`,
+    sad:`<path d="M160,322 Q206,300 270,262 L278,278 Q220,322 162,332 Z" fill="${bk}"/>`,
+    gray:`<path d="M156,310 L168,288 L176,296 L188,276 L198,286 L212,270 L222,282 L238,272 L246,284 L262,276 L276,298 L262,310 L240,302 L214,304 L186,308 L170,318 Z" fill="#B9BEC4" stroke="#8d949b" stroke-width="2"/>`,
+    high:`<path d="M176,262 Q222,196 268,262" stroke="#1C7ED6" stroke-width="13" fill="none" stroke-linecap="round"/>`}[W]||`<path d="M168,304 Q212,280 268,298" stroke="${dark?'#777':'#A57B5E'}" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/>`);
+  // nose
+  s+=`<path d="M284,372 Q276,412 268,430 Q264,448 286,448 M332,430 Q336,448 314,448" stroke="${D}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M286,450 Q300,460 314,450" stroke="${D}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  // lips
+  const L=m.lipstick, lc=LIPC[L]||(dark?'#A89A98':m.foundation==='white'?'#D8B0AE':'#D08C7C');
+  if(L==='smile')s+=`<path d="M172,456 Q196,476 222,490 Q300,478 378,490 Q404,476 428,456 Q412,560 300,566 Q188,560 172,456 Z" fill="${lc}"/><path d="M234,506 Q300,498 366,506 Q344,540 300,540 Q256,540 234,506 Z" fill="#fff"/><path d="M234,506 Q300,524 366,506" stroke="#7a0a16" stroke-width="4" fill="none"/>`;
+  else s+=`<path d="M244,502 Q272,480 290,486 Q300,492 310,486 Q328,480 356,502 Q328,534 300,534 Q272,534 244,502 Z" fill="${lc}"/><path d="M246,502 Q300,512 354,502" stroke="#000" stroke-opacity=".38" stroke-width="4" fill="none"/><path d="M280,520 Q300,526 320,520" stroke="#fff" stroke-opacity=".4" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  s+=c?(DRESS[c].front||''):'<path d="M128,262 Q134,120 300,112 Q466,120 472,262 Q440,160 300,156 Q160,160 128,262 Z" fill="#fff" stroke="#CED4DA" stroke-width="3"/><path d="M176,152 Q300,96 424,152" stroke="#DEE2E6" stroke-width="4" fill="none"/>';
+  return `<svg viewBox="0 20 600 680" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${d}${s}</svg>`;
+}
+const curls=(col,st)=>{const p=[[120,300,52],[96,240,56],[120,176,56],[480,300,52],[504,240,56],[480,176,56],[86,330,42],[514,330,42]];return p.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="${col}" stroke="${st}" stroke-width="4"/>`).join('')};
+const DRESS={
+ grandma:{back:'<circle cx="300" cy="74" r="58" fill="#CDD2D7" stroke="#A5ACB3" stroke-width="4"/><path d="M118,350 C96,150 190,76 300,76 C410,76 504,150 482,350 Z" fill="#CDD2D7"/>',body:'<path d="M20,720 Q60,650 190,640 L300,716 L410,640 Q540,650 580,720 Z" fill="#9C5FB5"/><path d="M190,640 L300,716 L410,640" stroke="#E7CFF0" stroke-width="14" fill="none" stroke-dasharray="4 12" stroke-linecap="round"/>',front:'<path d="M130,300 Q132,132 300,116 Q468,132 470,300 Q452,196 300,152 Q148,196 130,300 Z" fill="#DDE1E5"/><path d="M160,214 Q210,152 292,138 M440,214 Q390,152 308,138" stroke="#A5ACB3" stroke-width="5" fill="none"/>'},
+ vampire:{back:'<path d="M20,700 L44,420 Q110,520 230,600 L370,600 Q490,520 556,420 L580,700 Z" fill="#B10E22" stroke="#111" stroke-width="16"/><path d="M122,340 C112,150 190,84 300,84 C410,84 488,150 478,340 Z" fill="#15131a"/>',body:'<path d="M20,720 Q60,650 190,636 L300,716 L410,636 Q540,650 580,720 Z" fill="#17151c"/><path d="M250,664 L300,690 L350,664 L350,712 L300,692 L250,712 Z" fill="#B10E22"/>',front:'<path d="M126,310 Q122,106 300,100 Q478,106 474,310 Q462,214 400,172 Q340,160 300,236 Q260,160 200,172 Q138,214 126,310 Z" fill="#1d1a24"/><path d="M180,150 Q230,118 286,116" stroke="#4a4458" stroke-width="7" fill="none" stroke-linecap="round"/>'},
+ clown:{back:curls('#F08C00','#C96F00'),body:'<path d="M10,720 Q60,660 190,650 L410,650 Q540,660 590,720 Z" fill="#1C7ED6"/><path d="M150,660 Q170,612 210,648 Q234,606 266,650 Q300,610 334,650 Q366,606 390,648 Q430,612 450,660 Q440,716 390,690 Q360,722 330,692 Q300,724 270,692 Q240,722 210,690 Q160,716 150,660 Z" fill="#FFE066" stroke="#E8A800" stroke-width="4"/>',front:'<circle cx="300" cy="434" r="31" fill="#E01B2D"/><circle cx="290" cy="423" r="8" fill="#fff" opacity=".7"/><g transform="rotate(-10 300 100)"><path d="M240,132 L300,30 L360,132 Z" fill="#7048E8"/><circle cx="300" cy="34" r="17" fill="#FFE066"/><circle cx="292" cy="104" r="8" fill="#fff"/><circle cx="318" cy="90" r="8" fill="#fff"/></g>'},
+ patient:{back:'<path d="M120,350 C96,150 190,86 300,86 C410,86 504,150 480,350 Z" fill="#5a4334"/>',body:'<path d="M20,720 Q60,650 190,640 L300,712 L410,640 Q540,650 580,720 Z" fill="#A5D8FF"/><path d="M190,640 L300,712 L410,640" stroke="#4DABF7" stroke-width="10" fill="none"/>',front:'<path d="M128,300 L118,190 L156,214 L150,136 L200,168 L212,96 L262,140 L300,84 L334,140 L390,98 L398,168 L452,138 L444,214 L482,192 L472,300 Q450,206 392,190 L360,214 L330,182 L290,210 L250,182 L214,212 Q150,214 128,300 Z" fill="#6b4f3d"/><g transform="rotate(24 372 520)"><rect x="352" y="508" width="126" height="15" rx="7" fill="#fff" stroke="#ADB5BD" stroke-width="3"/><rect x="400" y="512" width="66" height="7" rx="3" fill="#E03131"/></g>'},
+ rockstar:{back:'<path d="M112,470 C80,170 190,86 300,86 C410,86 520,170 488,470 L440,430 L160,430 Z" fill="#D6336C"/>',body:'<path d="M10,720 Q50,652 186,640 L300,720 L414,640 Q550,652 590,720 Z" fill="#212529"/><path d="M186,640 L250,630 L292,720 L200,720 Z M414,640 L350,630 L308,720 L400,720 Z" fill="#343A40" stroke="#111" stroke-width="4"/><g fill="#CED4DA"><circle cx="214" cy="668" r="7"/><circle cx="228" cy="696" r="7"/><circle cx="386" cy="668" r="7"/><circle cx="372" cy="696" r="7"/></g>',front:'<path d="M126,310 L104,160 L166,186 L160,70 L226,140 L262,24 L306,130 L362,30 L386,142 L448,78 L440,188 L498,166 L474,310 Q458,218 404,204 L352,236 L318,196 L262,238 L222,202 Q146,220 126,310 Z" fill="#F0408A"/><path d="M262,40 L280,130 M362,48 L356,136 M172,92 L200,160" stroke="#FFA8CC" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="128" cy="424" r="13" fill="none" stroke="#FFD43B" stroke-width="6"/><circle cx="472" cy="424" r="13" fill="none" stroke="#FFD43B" stroke-width="6"/>'},
+ queen:{back:'<path d="M60,700 L20,330 Q120,430 200,600 L400,600 Q480,430 580,330 L540,700 Z" fill="#5F2EA8" stroke="#2f1259" stroke-width="8"/><path d="M116,420 C92,150 190,88 300,88 C410,88 508,150 484,420 Z" fill="#17151c"/>',body:'<path d="M20,720 Q60,650 190,640 L300,712 L410,640 Q540,650 580,720 Z" fill="#2B1142"/><path d="M200,646 Q300,740 400,646" stroke="#FFD43B" stroke-width="10" fill="none"/><circle cx="300" cy="692" r="16" fill="#2F9E44" stroke="#FFD43B" stroke-width="5"/>',front:'<path d="M126,340 Q120,130 300,118 Q480,130 474,340 Q466,222 300,166 Q134,222 126,340 Z" fill="#221d2b"/><path d="M168,166 L150,44 L214,104 L250,26 L300,98 L350,26 L386,104 L450,44 L432,166 Q300,116 168,166 Z" fill="#FCC419" stroke="#C78F00" stroke-width="5"/><circle cx="300" cy="116" r="12" fill="#E03131"/><circle cx="222" cy="126" r="9" fill="#7048E8"/><circle cx="378" cy="126" r="9" fill="#7048E8"/>'}};
+/* ============ DATA ============ */
+const PARTS=[
+ {k:'foundation',en:'Foundation',zh:'底妝',col:'#A0622D',box:[120,120,360,470],o:{natural:['natural foundation','自然','natural'],tan:['tan foundation','古銅色','tan'],white:['white foundation','白色','white'],gray:['gray foundation','灰色','gray'],green:['green foundation','綠色','green']}},
+ {k:'eyebrows',en:'Eyebrows',zh:'眉毛',col:'#5F3DC4',box:[145,180,150,190],o:{none:['no eyebrow makeup','不畫','none'],thin:['thin eyebrows','細','thin'],thick:['thick eyebrows','粗','thick'],angry:['angry eyebrows','生氣','angry'],sad:['sad eyebrows','難過','sad'],gray:['gray eyebrows','灰色','gray'],high:['high eyebrows','很高','high']}},
+ {k:'eyeshadow',en:'Eyeshadow',zh:'眼影',col:'#1C7ED6',box:[145,265,150,150],o:{none:['no eyeshadow','不畫','none'],brown:['brown eyeshadow','咖啡色','brown'],black:['black eyeshadow','黑色','black'],purple:['purple eyeshadow','紫色','purple'],blue:['blue eyeshadow','藍色','blue'],red:['red eyeshadow','紅色','red']}},
+ {k:'blush',en:'Blush',zh:'腮紅',col:'#D6336C',box:[120,360,180,180],o:{none:['no blush','不畫','none'],pink:['pink blush','粉紅色','pink'],orange:['orange blush','橘色','orange'],circles:['red circles','紅色圓圈','red circles']}},
+ {k:'lipstick',en:'Lipstick',zh:'口紅',col:'#E03131',box:[160,440,280,140],o:{none:['no lipstick','不畫','none'],pink:['pink lipstick','粉紅色','pink'],red:['red lipstick','紅色','red'],darkred:['dark red lipstick','深紅色','dark red'],black:['black lipstick','黑色','black'],pale:['pale lipstick','很淡','pale'],smile:['a big red smile','紅色大嘴','big smile']}},
+ {k:'contour',en:'Contour',zh:'修容',col:'#0B8494',box:[120,120,360,470],o:{none:['no contour','不畫','none'],soft:['soft contour','自然','soft'],cheekbones:['sharp cheekbones','明顯顴骨','cheekbones'],darkcircles:['dark circles','黑眼圈','dark circles'],wrinkles:['wrinkles','皺紋','wrinkles']}}];
+const CH=[
+ {id:'grandma',en:'Grandma',zh:'奶奶',adj:'old',az:'老',col:'#6C757D',best:{foundation:'natural',eyebrows:'gray',eyeshadow:'none',blush:'none',lipstick:'pale',contour:'wrinkles'},s:{foundation:{natural:2,tan:2,white:1,gray:1},eyebrows:{gray:2,thin:1,sad:1},eyeshadow:{none:2,brown:2,purple:1},blush:{none:2,pink:2,orange:1},lipstick:{pale:2,none:2,pink:2,red:1,darkred:1},contour:{wrinkles:2,darkcircles:1}}},
+ {id:'vampire',en:'Vampire',zh:'吸血鬼',adj:'scary',az:'可怕',col:'#C92A2A',best:{foundation:'white',eyebrows:'angry',eyeshadow:'red',blush:'none',lipstick:'darkred',contour:'cheekbones'},s:{foundation:{white:2,gray:2,green:1},eyebrows:{angry:2,thick:1,thin:1},eyeshadow:{red:2,black:2,purple:1},blush:{none:2},lipstick:{darkred:2,red:2,black:2,pale:1},contour:{cheekbones:2,darkcircles:2,soft:1}}},
+ {id:'clown',en:'Clown',zh:'小丑',adj:'funny',az:'好笑',col:'#E8590C',best:{foundation:'white',eyebrows:'high',eyeshadow:'blue',blush:'circles',lipstick:'smile',contour:'none'},s:{foundation:{white:2,natural:1,tan:1},eyebrows:{high:2,sad:1,thin:1},eyeshadow:{blue:2,red:1,purple:1},blush:{circles:2,pink:1,orange:1},lipstick:{smile:2,red:1},contour:{none:2,soft:1}}},
+ {id:'patient',en:'Patient',zh:'病人',adj:'sick',az:'生病',col:'#2B8A3E',best:{foundation:'gray',eyebrows:'sad',eyeshadow:'none',blush:'none',lipstick:'pale',contour:'darkcircles'},s:{foundation:{gray:2,white:2,green:2},eyebrows:{sad:2,none:2,thin:1},eyeshadow:{none:2,brown:1,purple:1},blush:{none:2},lipstick:{pale:2,none:1},contour:{darkcircles:2,cheekbones:1}}},
+ {id:'rockstar',en:'Rock Star',zh:'搖滾明星',adj:'cool',az:'酷',col:'#C2255C',best:{foundation:'natural',eyebrows:'thick',eyeshadow:'black',blush:'none',lipstick:'black',contour:'cheekbones'},s:{foundation:{natural:2,tan:2,white:2},eyebrows:{thick:2,angry:2,thin:1},eyeshadow:{black:2,purple:2,blue:2,red:2,brown:1},blush:{none:2,pink:1,orange:1},lipstick:{black:2,darkred:2,red:2,pink:1,none:1},contour:{cheekbones:2,soft:2,none:1}}},
+ {id:'queen',en:'Evil Queen',zh:'邪惡皇后',adj:'evil',az:'邪惡',col:'#6741D9',best:{foundation:'green',eyebrows:'angry',eyeshadow:'purple',blush:'none',lipstick:'darkred',contour:'cheekbones'},s:{foundation:{white:2,green:2,natural:1,tan:1,gray:1},eyebrows:{angry:2,thin:2,thick:1},eyeshadow:{purple:2,black:2,red:2,blue:1},blush:{none:2,pink:1,orange:1},lipstick:{darkred:2,red:2,black:2},contour:{cheekbones:2,soft:1}}}];
+const SECS=45;
+/* ============ SOUND ============ */
+let AC,mute=false;
+function tone(f,t=0,d=.12,ty='sine',v=.13){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const a=AC.currentTime+t,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v,a+.02);g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g);g.connect(AC.destination);o.start(a);o.stop(a+d+.03)}catch(e){}}
+function noise(t,d,v){if(mute||!AC)return;const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(AC.destination);s.start(AC.currentTime+t)}
+const fan=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.4,'triangle',.16));for(let i=0;i<46;i++)noise(.3+Math.random()*1.7,.05,.22)};
+/* ============ GAME ============ */
+const $=q=>document.querySelector(q), show=(id,on=true)=>$(id).classList.toggle('show',on);
+let cur=null,mk={},tab=0,left=SECS,tick=null,end=0,done={},spinning=false;
+const lab=c=>`<span class="adj" style="background:${c.col}">${c.adj}<span class="zh">${c.az}</span></span>`;
+function drawFace(){const m=$('#mirror');const h=face(mk);const old=m.querySelector('svg');if(old)old.outerHTML=h;else{m.insertAdjacentHTML('afterbegin',h);let b='';for(let i=0;i<7;i++){const p=8+i*14;b+=`<i class="bulb" style="left:.75rem;top:${p}%"></i><i class="bulb" style="left:calc(100% - .75rem);top:${p}%"></i>`}for(let i=0;i<6;i++)b+=`<i class="bulb" style="top:.75rem;left:${10+i*16}%"></i>`;m.insertAdjacentHTML('beforeend',b)}}
+function drawTabs(){$('#tabs').innerHTML=PARTS.map((p,i)=>`<button class="tab ${i===tab?'on':''} ${mk[p.k]?'set':''}" data-i="${i}" style="background:${p.col}">${p.en}<span class="zh">${p.zh}</span></button>`).join('')}
+function drawItems(){const p=PARTS[tab];$('#items').innerHTML=Object.entries(p.o).map(([k,v])=>{const m={...mk,[p.k]:k};const b=p.box;return `<button class="item ${mk[p.k]===k?'on':''}" data-k="${k}">${face(m).replace('viewBox="0 20 600 680"',`viewBox="${b.join(' ')}"`).replace('slice','meet')}${v[2]}<span class="zh">${v[1]}</span></button>`}).join('')}
+function drawTimer(){const r=left/SECS;$('#timer').innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="#E9ECEF" stroke-width="10"/><circle cx="50" cy="50" r="43" fill="none" stroke="${left<=10?'#E03131':'#2F9E44'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${270*r} 300"/></svg><b>${left}</b>`;$('#timer').classList.toggle('hot',left<=10&&left>0)}
+function stop(){clearInterval(tick);tick=null}
+function begin(c){cur=c;mk={};tab=0;left=SECS;$('#cName').textContent=c.en;$('#cZh').textContent=c.zh;$('#mission').innerHTML='Make her look…<div style="margin-top:.7rem">'+lab(c)+'</div>';['#pick','#score','#stage','#start','#final'].forEach(i=>show(i,false));drawFace();drawTabs();drawItems();drawTimer();stop();end=Date.now()+SECS*1000;tick=setInterval(()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));if(n===left)return;left=n;drawTimer();if(left<=5&&left>0)tone(880,0,.09,'square',.07);if(left===0){tone(220,0,.7,'triangle',.2);curtain()}},200)}
+$('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;tab=+b.dataset.i;tone(520,0,.06);drawTabs();drawItems()};
+$('#items').onclick=e=>{const b=e.target.closest('.item');if(!b)return;const p=PARTS[tab],k=b.dataset.k;mk[p.k]=k;tone(660,0,.08);tone(990,.07,.1);drawFace();drawTabs();document.querySelectorAll('.item').forEach(x=>x.classList.toggle('on',x===b));const s=$('#say');s.textContent=p.o[k][0];s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')};
+$('#bReset').onclick=()=>{mk={};tone(300,0,.1);drawFace();drawTabs();drawItems()};
+$('#bDone').onclick=()=>curtain();
+function curtain(){stop();$('#stage').classList.remove('open');$('#star').innerHTML='';$('#line').innerHTML='She looks <span class="bl">?</span>!';$('#words').innerHTML=CH.map(c=>`<span style="background:${c.col}">${c.adj}<span class="zh">${c.az}</span></span>`).join('');$('#bOpen').style.display='';$('#bScore').style.display='none';show('#stage');for(let i=0;i<16;i++)noise(i*.055,.05,.1+.01*i)}
+$('#bOpen').onclick=()=>{$('#star').innerHTML=face(mk,{c:cur.id}).replace('slice','meet');$('#bOpen').style.display='none';$('#stage').classList.add('open');$('#line').innerHTML=`She looks <span class="an">${cur.adj}</span>!`;fan();for(let i=0;i<70;i++){const d=document.createElement('i');d.className='conf';d.style.cssText=`left:${Math.random()*100}%;background:${['#FFD43B','#E03131','#1C7ED6','#2F9E44','#F783AC','#7048E8'][i%6]};animation-duration:${2.2+Math.random()*2}s;animation-delay:${.5+Math.random()}s`;$('#stage').appendChild(d);setTimeout(()=>d.remove(),5600)}setTimeout(()=>{$('#bScore').style.display=''},1500)};
+const ptsOf=t=>t>=11?3:t>=8?2:1;
+function result(c,m){let t=0;const r=PARTS.map(p=>{const k=m[p.k],kk=k||(p.k==='foundation'?'natural':'none');const v=(c.s[p.k][kk])||0;t+=v;return{p,k:kk,v}});return{t,r}}
+$('#bScore').onclick=()=>{const{t,r}=result(cur,mk),g=ptsOf(t);done[cur.id]={...mk};$('#sFace').innerHTML=face(mk,{c:cur.id});$('#sPts').textContent=g+(g>1?' points':' point');$('#sPts').style.background=['','#868E96','#1C7ED6','#2F9E44'][g];
+ $('#sHead').innerHTML=`<div>${t>=11?'A star makeup artist!':t>=8?'Nice work!':'Good try!'}<span class="zh">${t>=11?'明星化妝師！':t>=8?'做得很好！':'不錯的嘗試！'}</span></div><div id="sTot">${t} / 12</div>`;
+ $('#rows').innerHTML=r.map(x=>`<div class="sr"><span class="k" style="background:${x.p.col}">${x.p.en}<span class="zh">${x.p.zh}</span></span><span><b>${x.p.o[x.k][0]}</b>${x.v<2?`<span class="tip">Try: ${x.p.o[cur.best[x.p.k]][0]}</span>`:''}</span><span class="p">${'⭐'.repeat(x.v)||'–'}</span></div>`).join('');show('#stage',false);show('#score');[1,2,3].slice(0,g).forEach((_,i)=>tone(660+i*220,i*.18,.3,'triangle',.16))};
+$('#bAgain').onclick=()=>begin(cur);
+$('#bNext').onclick=()=>{Object.keys(done).length===CH.length?finish():picker()};
+function picker(){stop();['#score','#stage','#start','#final'].forEach(i=>show(i,false));$('#grid').innerHTML=CH.map(c=>`<button class="pc ${done[c.id]?'done':''}" data-id="${c.id}">${face(done[c.id]||{},{c:c.id})}${c.en}<span class="zh">${c.zh}</span></button>`).join('');spinning=false;$('#bSpin').style.display='';show('#pick')}
+$('#grid').onclick=e=>{const b=e.target.closest('.pc');if(b&&!spinning)begin(CH.find(c=>c.id===b.dataset.id))};
+$('#bSpin').onclick=()=>{if(spinning)return;const pool=CH.filter(c=>!done[c.id]);const P=pool.length?pool:CH;spinning=true;$('#bSpin').style.display='none';const pickd=P[Math.floor(Math.random()*P.length)];let n=0,total=P.length>1?14+Math.floor(Math.random()*4):1;const seq=[];for(let i=0;i<total;i++)seq.push(P[i%P.length]);seq.push(pickd);
+ (function step(){const c=seq[n];document.querySelectorAll('.pc').forEach(x=>x.classList.toggle('lit',x.dataset.id===c.id));tone(440+n*22,0,.06,'square',.06);n++;if(n<seq.length)setTimeout(step,70+n*n*1.6);else{tone(784,.05,.2,'triangle',.18);tone(1047,.2,.4,'triangle',.18);setTimeout(()=>{if(spinning)begin(pickd)},1300)}})()};
+function finish(){stop();['#score','#stage','#pick'].forEach(i=>show(i,false));const k=CH.filter(c=>done[c.id]);if(!k.length)return picker();$('#gal').innerHTML=k.map(c=>`<div>${face(done[c.id],{c:c.id})}She looks ${c.adj}!</div>`).join('');show('#final');fan()}
+$('#bFin').onclick=finish;$('#bChars').onclick=picker;$('#bStart').onclick=()=>{tone(523,0,.1);picker()};
+$('#bNew').onclick=()=>{done={};picker()};
+$('#bSound').onclick=()=>{mute=!mute;$('#bSound').textContent=mute?'🔇':'🔊'};
+$('#heads').innerHTML=['clown','vampire','queen','rockstar'].map(i=>face(CH.find(c=>c.id===i).best,{c:i})).join('');
+drawFace();drawTabs();drawItems();drawTimer();
+</script>
+</body></html>
