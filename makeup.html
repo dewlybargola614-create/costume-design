@@ -115,6 +115,7 @@
   .sr .k{color:#fff;border-radius:2rem;padding:.3rem 1rem;font-weight:bold;text-align:center}
   .sr .k .zh{font-size:1.35rem;margin-left:.3rem}
   .sr .a{font-weight:bold;line-height:1.2} .sr .a .zh{display:block;font-size:1.5rem}
+  .nu{border-top:2px solid var(--line);padding:.9rem 0;font-size:1.6rem;color:var(--grey);font-weight:bold}
   .sr .tip{color:#C2410C}
   .sr .p{font-size:2rem;text-align:right;letter-spacing:.1rem}
   #final h2{font-size:4rem} #gal{display:flex;gap:1.2rem;justify-content:center;margin:1.8rem 0}
@@ -133,12 +134,12 @@
   </div>
 </div>
 <div class="ov show" id="start"><div><h1>Makeup Artist Challenge</h1><div class="sub zh">化妝師挑戰</div></div><div id="heads"></div>
-  <div class="steps"><div class="step"><i style="background:var(--orange)">1</i><div>Get a character<span class="zh">抽一個角色</span></div></div><div class="step"><i style="background:var(--pink)">2</i><div>Do the makeup<span class="zh">幫角色化妝</span></div></div><div class="step"><i style="background:var(--purple)">3</i><div>Open the curtain<span class="zh">打開布幕</span></div></div></div>
+  <div class="steps"><div class="step"><i style="background:var(--orange)">1</i><div>Choose a character<span class="zh">選一個角色</span></div></div><div class="step"><i style="background:var(--pink)">2</i><div>Do the makeup<span class="zh">幫角色化妝</span></div></div><div class="step"><i style="background:var(--purple)">3</i><div>Open the curtain<span class="zh">打開布幕</span></div></div></div>
   <button class="btn go" id="bStart">Start ▶<span class="zh">開始</span></button></div>
-<div class="ov" id="pick"><div class="panel"><h2>Who is your character?<span class="zh">你的角色是誰？</span></h2><div id="grid"></div><button class="btn go" id="bSpin" style="background:var(--purple)">Spin!<span class="zh">抽角色！</span></button></div></div>
+<div class="ov" id="pick"><div class="panel"><h2>Who is your character?<span class="zh">你的角色是誰？</span></h2><div id="grid"></div></div></div>
 <div class="ov" id="stage"><div id="beam"></div><div id="floor"></div><div id="star"></div><div class="cur" id="cl"></div><div class="cur" id="cr"></div><div id="line"></div>
   <div id="stBtns"><div class="words" id="words"></div><div class="row"><button class="btn go" id="bOpen" style="background:var(--orange)">Open the curtain!<span class="zh">打開布幕！</span></button><button class="btn go" id="bScore">See the score<span class="zh">看分數</span></button></div></div></div>
-<div class="ov" id="score"><div class="panel"><div><div id="sFace"></div><div id="sPts"></div><div id="key"></div></div><div><div id="sHead"></div><div id="rows"></div><div class="row" style="margin-top:1.2rem"><button class="btn" id="bAgain" style="background:#868E96">Try again<span class="zh">再試一次</span></button><button class="btn" id="bNext" style="background:var(--green)">Next group ▶<span class="zh">下一組</span></button></div></div></div></div>
+<div class="ov" id="score"><div class="panel"><div><div id="sFace"></div><div id="sPts"></div><div id="key"></div></div><div><div id="sHead"></div><div id="rows"></div><div class="row" style="margin-top:1.2rem"><button class="btn" id="bAgain" style="background:#868E96">Try again<span class="zh">再試一次</span></button><button class="btn" id="bNext" style="background:var(--green)">Next ▶<span class="zh">下一個</span></button></div></div></div></div>
 <div class="ov" id="final"><div class="panel"><h2>Great job, makeup artists!</h2><div class="zh" style="font-size:2.2rem;color:var(--grey)">各位化妝師，做得好！</div><div id="gal"></div><button class="btn go" id="bNew">Play again<span class="zh">再玩一次</span></button></div></div>
 <script>
 /* ============ FACE ============ */
@@ -228,7 +229,7 @@ function noise(t,d,v){if(mute||!AC)return;const n=AC.sampleRate*d,b=AC.createBuf
 const fan=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.4,'triangle',.16));for(let i=0;i<46;i++)noise(.3+Math.random()*1.7,.05,.22)};
 /* ============ GAME ============ */
 const $=q=>document.querySelector(q), show=(id,on=true)=>$(id).classList.toggle('show',on);
-let cur=null,mk={},tab=0,left=SECS,tick=null,end=0,done={},spinning=false;
+let cur=null,mk={},tab=0,left=SECS,tick=null,end=0,done={};
 const FZ={eyebrows:{none:'不畫眉毛',thin:'細眉毛',thick:'粗眉毛',angry:'生氣的眉毛',sad:'難過的眉毛',high:'高高的眉毛'},eyeshadow:{none:'不畫眼影'},blush:{none:'不擦腮紅',circles:'紅色圓圈腮紅'},lipstick:{none:'不擦口紅',pale:'淡色口紅',smile:'紅色大嘴巴'},contour:{none:'不修容',cheekbones:'明顯的顴骨',darkcircles:'黑眼圈',wrinkles:'皺紋'}};
 const full=(p,k)=>(FZ[p.k]||{})[k]||p.o[k][1]+p.zh;
 const lab=c=>`<span class="adj" style="background:${c.col}"><span class="hl">${c.adj}</span><span class="hl zh">${c.az}</span></span>`;
@@ -245,16 +246,14 @@ $('#bDone').onclick=()=>curtain();
 function curtain(){stop();$('#stage').classList.remove('open');$('#star').innerHTML='';$('#line').innerHTML='She looks <span class="bl">?</span>!';$('#words').innerHTML=CH.map(c=>`<span style="background:${c.col}"><span class="hl">${c.adj}</span><span class="hl zh">${c.az}</span></span>`).join('');$('#bOpen').style.display='';$('#bScore').style.display='none';show('#stage');for(let i=0;i<16;i++)noise(i*.055,.05,.1+.01*i)}
 $('#bOpen').onclick=()=>{$('#star').innerHTML=face(mk,{c:cur.id}).replace('slice','meet');$('#bOpen').style.display='none';$('#stage').classList.add('open');$('#line').innerHTML=`She looks <span class="hl big">${cur.adj}</span>!`;fan();for(let i=0;i<70;i++){const d=document.createElement('i');d.className='conf';d.style.cssText=`left:${Math.random()*100}%;background:${['#FFD43B','#E03131','#1C7ED6','#2F9E44','#F783AC','#7048E8'][i%6]};animation-duration:${2.2+Math.random()*2}s;animation-delay:${.5+Math.random()}s`;$('#stage').appendChild(d);setTimeout(()=>d.remove(),5600)}setTimeout(()=>{$('#bScore').style.display=''},1500)};
 const ptsOf=t=>t>=11?3:t>=8?2:1;
-function result(c,m){let t=0;const r=PARTS.map(p=>{const k=m[p.k],kk=k||(p.k==='foundation'?'natural':'none');const v=(c.s[p.k][kk])||0;t+=v;return{p,k:kk,v}});return{t,r}}
+function result(c,m){let t=0;const r=PARTS.map(p=>{const k=m[p.k],kk=k||(p.k==='foundation'?'natural':'none');const v=k?(c.s[p.k][kk])||0:0;t+=v;return{p,k:kk,v,on:!!k}});return{t,r}}
 $('#bScore').onclick=()=>{const{t,r}=result(cur,mk),g=ptsOf(t);done[cur.id]={...mk};$('#sFace').innerHTML=face(mk,{c:cur.id});$('#sPts').innerHTML=`${g} ${g>1?'points':'point'} <span class="zh">${g} 分</span>`;$('#key').innerHTML=[[3,'11–12'],[2,'8–10'],[1,'0–7']].map(([n,x])=>`<div class="${n===g?'on':''}"><span>⭐ ${x}</span><span>${n} ${n>1?'points':'point'}<span class="zh">${n} 分</span></span></div>`).join('');$('#sPts').style.background=['','#868E96','#1C7ED6','#2F9E44'][g];
  $('#sHead').innerHTML=`<div>${t>=11?'A star makeup artist!':t>=8?'Nice work!':'Good try!'}<span class="zh">${t>=11?'明星化妝師！':t>=8?'做得很好！':'不錯的嘗試！'}</span></div><div id="sTot">⭐ ${t} / 12</div>`;
- $('#rows').innerHTML=r.map(x=>`<div class="sr"><span class="k" style="background:${x.p.col}">${x.p.en}<span class="zh">${x.p.zh}</span></span><span class="a" style="color:${x.p.col}">${x.p.o[x.k][0]}<span class="zh">${full(x.p,x.k)}</span></span><span class="a tip">${x.v<2?`Try: ${x.p.o[cur.best[x.p.k]][0]}<span class="zh">試試看：${full(x.p,cur.best[x.p.k])}</span>`:''}</span><span class="p">${'⭐'.repeat(x.v)||'–'}</span></div>`).join('');show('#stage',false);show('#score');[1,2,3].slice(0,g).forEach((_,i)=>tone(660+i*220,i*.18,.3,'triangle',.16))};
+ $('#rows').innerHTML=r.filter(x=>x.on).map(x=>`<div class="sr"><span class="k" style="background:${x.p.col}">${x.p.en}<span class="zh">${x.p.zh}</span></span><span class="a" style="color:${x.p.col}">${x.p.o[x.k][0]}<span class="zh">${full(x.p,x.k)}</span></span><span class="a tip">${x.v<2?`Try: ${x.p.o[cur.best[x.p.k]][0]}<span class="zh">試試看：${full(x.p,cur.best[x.p.k])}</span>`:''}</span><span class="p">${'⭐'.repeat(x.v)||'–'}</span></div>`).join('')+(r.some(x=>!x.on)?`<div class="nu">Not used <span class="zh">沒有用到</span>: ${r.filter(x=>!x.on).map(x=>x.p.en).join(', ')}</div>`:'');show('#stage',false);show('#score');[1,2,3].slice(0,g).forEach((_,i)=>tone(660+i*220,i*.18,.3,'triangle',.16))};
 $('#bAgain').onclick=()=>begin(cur);
 $('#bNext').onclick=()=>{Object.keys(done).length===CH.length?finish():picker()};
-function picker(){stop();['#score','#stage','#start','#final'].forEach(i=>show(i,false));$('#grid').innerHTML=CH.map(c=>`<button class="pc ${done[c.id]?'done':''}" data-id="${c.id}">${face(done[c.id]||{},{c:c.id})}${c.en}<span class="zh">${c.zh}</span></button>`).join('');spinning=false;$('#bSpin').style.display='';show('#pick')}
-$('#grid').onclick=e=>{const b=e.target.closest('.pc');if(b&&!spinning)begin(CH.find(c=>c.id===b.dataset.id))};
-$('#bSpin').onclick=()=>{if(spinning)return;const pool=CH.filter(c=>!done[c.id]);const P=pool.length?pool:CH;spinning=true;$('#bSpin').style.display='none';const pickd=P[Math.floor(Math.random()*P.length)];let n=0,total=P.length>1?14+Math.floor(Math.random()*4):1;const seq=[];for(let i=0;i<total;i++)seq.push(P[i%P.length]);seq.push(pickd);
- (function step(){const c=seq[n];document.querySelectorAll('.pc').forEach(x=>x.classList.toggle('lit',x.dataset.id===c.id));tone(440+n*22,0,.06,'square',.06);n++;if(n<seq.length)setTimeout(step,70+n*n*1.6);else{tone(784,.05,.2,'triangle',.18);tone(1047,.2,.4,'triangle',.18);setTimeout(()=>{if(spinning)begin(pickd)},1300)}})()};
+function picker(){stop();['#score','#stage','#start','#final'].forEach(i=>show(i,false));$('#grid').innerHTML=CH.map(c=>`<button class="pc ${done[c.id]?'done':''}" data-id="${c.id}">${face(done[c.id]||{},{c:c.id})}${c.en}<span class="zh">${c.zh}</span></button>`).join('');show('#pick')}
+$('#grid').onclick=e=>{const b=e.target.closest('.pc');if(b)begin(CH.find(c=>c.id===b.dataset.id))};
 function finish(){stop();['#score','#stage','#pick'].forEach(i=>show(i,false));const k=CH.filter(c=>done[c.id]);if(!k.length)return picker();$('#gal').innerHTML=k.map(c=>`<div>${face(done[c.id],{c:c.id})}She looks <span class="hl">${c.adj}</span>!</div>`).join('');show('#final');fan()}
 $('#bFin').onclick=finish;$('#bChars').onclick=picker;$('#bStart').onclick=()=>{tone(523,0,.1);picker()};
 $('#bNew').onclick=()=>{done={};picker()};
