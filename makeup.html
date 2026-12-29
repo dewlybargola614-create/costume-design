@@ -120,19 +120,24 @@
   .sr .p{font-size:2rem;text-align:right;letter-spacing:.1rem}
   #final h2{font-size:4rem} #gal{display:flex;gap:1.2rem;justify-content:center;margin:1.8rem 0}
   #gal div{flex:0 1 14rem;min-width:0;font-weight:bold;font-size:1.7rem} #gal svg{width:100%;height:15.8rem;border-radius:1.2rem;background:#2B2F36;display:block;margin-bottom:.5rem}
+  /* sound button: always on top, bottom left */
+  #bSound{position:fixed;left:1.2rem;bottom:1.2rem;z-index:30;display:flex;align-items:center;height:4.4rem;min-width:4.4rem;padding:0;border:0;border-radius:2.2rem;background:var(--navy);color:#fff;font:bold 1.7rem var(--body);box-shadow:0 .2rem .8rem rgba(0,0,0,.35);cursor:pointer}
+  #bSound b{width:4.4rem;text-align:center;font-size:2.1rem} #bSound span{display:none;padding-right:1.6rem;white-space:nowrap} #bSound.say span{display:block}
+  #rows .p,#sPts{transition:opacity .15s}
 </style>
 </head>
 <body>
 <div id="game">
   <div id="top"><div><button class="btn small" id="bChars" style="background:var(--navy)">Characters<span class="zh">選角色</span></button></div>
     <div id="title">Makeup Artist Challenge<span class="zh">化妝師挑戰</span></div>
-    <div style="text-align:right"><button class="btn small" id="bSound" style="background:#868E96">🔊</button> <button class="btn small" id="bFin" style="background:var(--navy)">Finish<span class="zh">結束</span></button></div></div>
+    <div style="text-align:right"><button class="btn small" id="bFin" style="background:var(--navy)">Finish<span class="zh">結束</span></button></div></div>
   <div id="main">
     <div id="card"><div><div id="cName"></div><div id="cZh" class="zh"></div></div><div id="mission"></div><div id="timer"></div></div>
     <div id="mid"><div id="say"></div><div id="mirror"></div><div class="row"><button class="btn small" id="bReset" style="background:#868E96">↺ Restart<span class="zh">重來</span></button><button class="btn" id="bDone" style="background:var(--green)">Done!<span class="zh">完成！</span></button></div></div>
     <div id="kit"><div id="rule">Say it, then tap it!<span class="zh">先說，再點！</span></div><div id="tabs"></div><div id="items"></div></div>
   </div>
 </div>
+<button id="bSound" aria-label="Sound"><b></b><span></span></button>
 <div class="ov show" id="start"><div><h1>Makeup Artist Challenge</h1><div class="sub zh">化妝師挑戰</div></div><div id="heads"></div>
   <div class="steps"><div class="step"><i style="background:var(--orange)">1</i><div>Choose a character<span class="zh">選一個角色</span></div></div><div class="step"><i style="background:var(--pink)">2</i><div>Do the makeup<span class="zh">幫角色化妝</span></div></div><div class="step"><i style="background:var(--purple)">3</i><div>Open the curtain<span class="zh">打開布幕</span></div></div></div>
   <button class="btn go" id="bStart">Start ▶<span class="zh">開始</span></button></div>
@@ -222,14 +227,107 @@ const CH=[
  {id:'rockstar',en:'Rock Star',zh:'搖滾明星',adj:'cool',az:'酷',col:'#C2255C',best:{foundation:'natural',eyebrows:'thick',eyeshadow:'black',blush:'none',lipstick:'black',contour:'cheekbones'},s:{foundation:{natural:2,tan:2,white:2},eyebrows:{thick:2,angry:2,thin:1},eyeshadow:{black:2,purple:2,blue:2,red:2,brown:1},blush:{none:2,pink:1,orange:1},lipstick:{black:2,darkred:2,red:2,pink:1,none:1},contour:{cheekbones:2,soft:2,none:1}}},
  {id:'queen',en:'Evil Queen',zh:'邪惡皇后',adj:'evil',az:'邪惡',col:'#6741D9',best:{foundation:'green',eyebrows:'angry',eyeshadow:'purple',blush:'none',lipstick:'darkred',contour:'cheekbones'},s:{foundation:{white:2,green:2,natural:1,tan:1,gray:1},eyebrows:{angry:2,thin:2,thick:1},eyeshadow:{purple:2,black:2,red:2,blue:1},blush:{none:2,pink:1,orange:1},lipstick:{darkred:2,red:2,black:2},contour:{cheekbones:2,soft:1}}}];
 const SECS=45;
-/* ============ SOUND ============ */
-let AC,mute=false;
-function tone(f,t=0,d=.12,ty='sine',v=.13){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const a=AC.currentTime+t,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v,a+.02);g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g);g.connect(AC.destination);o.start(a);o.stop(a+d+.03)}catch(e){}}
-function noise(t,d,v){if(mute||!AC)return;const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(AC.destination);s.start(AC.currentTime+t)}
-const fan=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.4,'triangle',.16));for(let i=0;i<46;i++)noise(.3+Math.random()*1.7,.05,.22)};
+/* ============ SOUND ============
+   All sounds are made in the browser: no audio files, works offline.
+   3 modes: all (music + sounds), sfx (sounds only), off */
+const Snd=(()=>{
+ let C=null,out,fx,mu,duck,nb,mode='all',want=null,cur=null,timer=null,step=0,next=0;
+ try{const m=localStorage.getItem('makeup-sound');if(['all','sfx','off'].includes(m))mode=m}catch(e){}
+ const N=m=>440*Math.pow(2,(m-69)/12);
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ function on(){
+  if(C){if(C.state!=='running'&&!document.hidden)C.resume();return C}
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+  try{C=new A()}catch(e){return null}
+  out=C.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=6;const vol=C.createGain();vol.gain.value=1.5;out.connect(vol);vol.connect(C.destination);
+  fx=C.createGain();mu=C.createGain();duck=C.createGain();fx.connect(out);mu.connect(duck);duck.connect(out);
+  nb=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  fx.gain.value=mode==='off'?0:.8;mu.gain.value=mode==='all'?1:0;
+  if(C.state!=='running')C.resume();
+  if(want){const w=want;want=null;music(w)}
+  return C}
+ function levels(){if(!C)return;fx.gain.setTargetAtTime(mode==='off'?0:.8,C.currentTime,.03);mu.gain.setTargetAtTime(mode==='all'?1:0,C.currentTime,.06)}
+ // f=frequency, a=start (s from now, or absolute when o.abs), d=length
+ function t(f,a=0,d=.15,o={}){if(!C)return;const T=o.abs?a:C.currentTime+a,s=C.createOscillator(),g=C.createGain();s.type=o.w||'sine';s.frequency.setValueAtTime(f,T);
+  if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,T+d);
+  if(o.vib){const l=C.createOscillator(),lg=C.createGain();l.frequency.value=o.vr||6;lg.gain.value=o.vib;l.connect(lg);lg.connect(s.frequency);l.start(T);l.stop(T+d+.1)}
+  g.gain.value=.0001;g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(o.v||.2,T+(o.at||.008));if(o.hold)g.gain.setValueAtTime(o.v||.2,T+d*o.hold);g.gain.exponentialRampToValueAtTime(.0001,T+d);
+  let n=s;if(o.lp){const q=C.createBiquadFilter();q.type='lowpass';q.frequency.value=o.lp;n.connect(q);n=q}
+  if(o.dist){const w=C.createWaveShaper(),c=new Float32Array(257);for(let i=0;i<257;i++){const x=i/128-1;c[i]=Math.tanh(x*o.dist)}w.curve=c;n.connect(w);n=w;const q=C.createBiquadFilter();q.type='lowpass';q.frequency.value=2600;n.connect(q);n=q}
+  n.connect(g);g.connect(o.bus||fx);s.start(T);s.stop(T+d+.05)}
+ function n(a=0,d=.1,o={}){if(!C)return;const T=o.abs?a:C.currentTime+a,s=C.createBufferSource(),q=C.createBiquadFilter(),g=C.createGain();s.buffer=nb;q.type=o.k||'bandpass';q.Q.value=o.q||1;q.frequency.setValueAtTime(o.f||1500,T);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,T+d);
+  g.gain.value=.0001;g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(o.v||.2,T+(o.at||.006));g.gain.exponentialRampToValueAtTime(.0001,T+d);s.connect(q);q.connect(g);g.connect(o.bus||fx);s.start(T,Math.random()*1.4);s.stop(T+d+.05);s.loop=true}
+ /* ---- music: 16 steps a bar, 4 bars ---- */
+ const M={
+  // backstage: choosing a character
+  lobby:{bpm:112,p(i,T,S){const b=i>>4,s=i&15,R=[48,45,53,55][b],Q=[[60,64,67,71],[60,64,69,72],[60,65,69,72],[62,65,67,71]][b],o={abs:1,bus:mu};
+   if([0,6,8,14].includes(s))t(N(R-12),T,S*2.2,{...o,w:'triangle',v:.13});
+   if([2,5,7,10,13].includes(s))t(N(Q[(s*3+b)%4]+12),T,S*2.5,{...o,w:'triangle',v:.05});
+   if(s===4||s===12){Q.forEach(x=>t(N(x),T,S*1.6,{...o,w:'triangle',v:.028}));n(T,.09,{...o,f:1900,v:.05})}
+   if(s%8===0)t(120,T,.14,{...o,to:45,v:.16});if(s%4===2)n(T,.04,{...o,k:'highpass',f:7000,v:.025})}},
+  // makeup time: light and low, so students can still be heard
+  work:{bpm:104,p(i,T,S){const b=i>>4,s=i&15,R=[45,45,41,43][b],o={abs:1,bus:mu};
+   if([0,3,6,10].includes(s))t(N(R-12+(s===10?7:0)),T,S*1.9,{...o,w:'triangle',v:.075});
+   if([4,12].includes(s))n(T,.05,{...o,f:2400,v:.022});if(s%2===0)n(T,.03,{...o,k:'highpass',f:8000,v:.009});
+   if((b===1||b===3)&&[2,5,8].includes(s))t(N(R+24+[0,3,7][[2,5,8].indexOf(s)]),T,S*2,{...o,v:.022})}},
+  // curtain closed: very quiet heartbeat while the class says the sentence
+  wait:{bpm:80,p(i,T,S){const s=i&15,o={abs:1,bus:mu};
+   if(s===0||s===3||s===8||s===11)t(70,T,.2,{...o,to:42,v:s%8?.12:.17});
+   if(i%32===0)[45,52,57].forEach(x=>t(N(x),T,S*30,{...o,w:'triangle',v:.02,at:.8,hold:.6}))}},
+  // last page
+  win:{bpm:124,p(i,T,S){const b=i>>4,s=i&15,R=[48,53,55,48][b],Q=[[60,64,67],[60,65,69],[62,67,71],[64,67,72]][b],o={abs:1,bus:mu};
+   if(s%4===0)t(N(R-12+(s%8?7:0)),T,S*2.5,{...o,w:'triangle',v:.13});if(s%4===2)Q.forEach(x=>t(N(x),T,S*1.4,{...o,w:'triangle',v:.03}));
+   const L=[[12,0,16,0,19,0,16,19,24,0,19,0,16,0,0,0],[17,0,21,0,24,0,21,24,24,0,21,0,17,0,0,0],[19,0,23,0,26,0,23,26,26,0,23,0,19,0,0,0],[24,0,19,0,16,0,19,0,24,0,0,0,24,24,0,0]][b][s];if(L)t(N(60+L-12+12),T,S*1.8,{...o,w:'triangle',v:.055});
+   if(s%8===0)t(120,T,.14,{...o,to:45,v:.17});if(s%8===4)n(T,.1,{...o,f:1900,v:.06});if(s%2===0)n(T,.03,{...o,k:'highpass',f:7500,v:.02})}}};
+ function pump(){if(!C||!cur||C.state!=='running')return;const S=60/M[cur].bpm/4;if(next<C.currentTime+.01)next=C.currentTime+.05;while(next<C.currentTime+.35){M[cur].p(step,next,S);step=(step+1)%64;next+=S}}
+ function music(k){if(!C){want=k;return}if(k===cur)return;clearInterval(timer);const T=C.currentTime;
+  duck.gain.cancelScheduledValues(T);duck.gain.setTargetAtTime(.0001,T,.05);cur=null;if(!k)return;
+  const go=k;cur=k;step=0;next=T+.4;duck.gain.setTargetAtTime(1,T+.38,.12);timer=setInterval(pump,90)}
+ /* ---- sounds ---- */
+ const claps=(a,d,v)=>{for(let i=0;i<d*34;i++){const x=Math.random()*d;n(a+x,.05,{f:900+Math.random()*1500,q:1.6,v:v*(1-.75*x/d)*(.5+Math.random()*.5)})}};
+ const F={
+  click(){t(620,0,.07,{w:'triangle',v:.16})},
+  back(){t(480,0,.12,{to:260,w:'triangle',v:.16})},
+  tab(i=0){t(N(72+[0,2,4,7,9,12][i]),0,.09,{w:'triangle',v:.13})},
+  start(){[60,64,67,72].forEach((m,i)=>t(N(m),i*.07,.25,{w:'triangle',v:.15}))},
+  pick(){[67,72,76].forEach((m,i)=>t(N(m),i*.08,.3,{w:'triangle',v:.17}));n(.0,.35,{f:600,to:4000,v:.07,at:.2})},
+  // each makeup has its own sound (the sound never tells if the choice is good)
+  foundation(){[0,.13,.26].forEach(a=>n(a,.11,{k:'lowpass',f:900,v:.4,at:.02}))},
+  eyebrows(){[0,.09,.18,.27].forEach((a,i)=>n(a,.07,{f:3200+i%2*900,q:3,v:.3,at:.02}))},
+  eyeshadow(){n(0,.24,{f:1400,to:3800,q:1.2,v:.24,at:.08});n(.24,.24,{f:3800,to:1400,q:1.2,v:.24,at:.08});t(N(88),.4,.4,{v:.06})},
+  blush(){n(0,.2,{k:'lowpass',f:1500,to:400,v:.4,at:.02});t(N(79),.1,.25,{v:.09});t(N(84),.18,.3,{v:.09})},
+  lipstick(){t(1500,0,.05,{w:'square',v:.04});n(.07,.2,{f:900,to:1700,q:2,v:.16,at:.06});t(320,.33,.09,{to:1150,v:.32})},
+  contour(){n(0,.4,{f:700,to:2400,q:1.4,v:.32,at:.14})},
+  none(){n(0,.22,{f:2600,to:700,v:.2,at:.04})},
+  tick(l){l<=5?(t(980,0,.08,{w:'square',v:.09}),t(1470,0,.06,{v:.08})):t(780,0,.05,{w:'triangle',v:.1})},
+  gong(){[110,164,233,311].forEach((f,i)=>t(f,0,1.3-i*.2,{w:'triangle',v:.17}));n(0,.4,{f:2500,v:.12})},
+  done(){[72,79].forEach((m,i)=>t(N(m),i*.09,.22,{w:'triangle',v:.17}))},
+  close(){n(0,.85,{f:380,to:1300,v:.32,at:.3});for(let i=0;i<12;i++)n(.05+i*.06,.03,{f:4200,q:5,v:.09});t(85,.85,.3,{to:42,v:.4})},
+  open(id){n(0,.8,{f:1300,to:420,v:.3,at:.12});for(let i=0;i<9;i++)n(.05+i*.06,.03,{f:4200,q:5,v:.08});(ST[id]||ST.queen)(.6);claps(2.5,2.4,.3)},
+  star(i,v){t(N([72,74,76,77,79,81,83,84,86,88,89,91][Math.min(11,i)]),0,.28,{w:'triangle',v:v||.17})},
+  dull(){t(210,0,.12,{w:'triangle',v:.12})},
+  points(g){if(g===3){[67,72,76,79].forEach((m,i)=>t(N(m),i*.11,.3,{w:'sawtooth',lp:2600,v:.13}));[72,76,79,84].forEach(m=>t(N(m),.48,1.1,{w:'sawtooth',lp:2400,v:.075,hold:.4}));claps(.5,1.8,.28)}
+   else if(g===2){[67,72,76].forEach((m,i)=>t(N(m),i*.12,i===2?.7:.25,{w:'triangle',v:.2}));claps(.35,1,.2)}
+   else{[64,67].forEach((m,i)=>t(N(m),i*.15,.4,{w:'triangle',v:.19}))}},
+  finale(){[60,64,67,72,76].forEach((m,i)=>t(N(m),i*.1,.3,{w:'sawtooth',lp:2600,v:.12}));[72,76,79,84].forEach(m=>t(N(m),.55,1.2,{w:'sawtooth',lp:2400,v:.075,hold:.4}));claps(.6,3,.3)}};
+ /* ---- one short entrance for each character ---- */
+ const org=(m,a,d,v=.05)=>[0,12,19].forEach((h,i)=>t(N(m+h),a,d,{w:'square',lp:1500,v:v/(i+1),hold:.7}));
+ const ST={
+  vampire(a){[[74,.0,.16],[72,.16,.16],[74,.32,.55]].forEach(([m,x,d])=>{org(m,a+x,d,.09);org(m-12,a+x,d,.09)});[38,50,57,62,65].forEach(m=>org(m,a+.95,1.15,.055));n(a+.95,1.1,{k:'lowpass',f:260,v:.6})},
+  clown(a){[60,67,64,67,60,67,64,67].forEach((m,i)=>t(N(m+(i%2?0:-12)),a+i*.13,.12,{w:'square',lp:1800,v:.08}));t(420,a+1.08,.4,{to:1500,v:.15});[0,.2].forEach(x=>t(233,a+1.55+x,.15,{w:'sawtooth',lp:1300,v:.22,hold:.6}))},
+  grandma(a){[[79,0],[76,.24],[72,.48],[74,.72],[77,.96],[79,1.2]].forEach(([m,x])=>{t(N(m+12),a+x,.6,{v:.14});t(N(m+24),a+x,.25,{v:.04})});[[48,0],[55,.72],[60,1.2]].forEach(([m,x])=>t(N(m+12),a+x,.7,{w:'triangle',v:.07}))},
+  patient(a){[0,.45].forEach(x=>t(1000,a+x,.12,{v:.13,hold:.7}));[[58,.85,.28],[57,1.13,.28],[56,1.41,.75]].forEach(([m,x,d])=>t(N(m),a+x,d,{w:'sawtooth',lp:900,v:.2,vib:d>.5?7:0,hold:.6}))},
+  rockstar(a){const P=(r,x,d)=>[0,7,12].forEach(h=>t(N(r+h),a+x,d,{w:'sawtooth',dist:7,v:.085,hold:.65}));P(40,0,.2);P(40,.25,.12);P(43,.4,.25);P(45,.7,.25);P(40,1,1);[0,.4,.7,1].forEach(x=>{t(130,a+x,.15,{to:45,v:.3});n(a+x,.12,{f:2200,v:.14})});n(a+1,.9,{k:'highpass',f:5000,v:.12})},
+  queen(a){[[41,0,.45],[44,.45,.45],[47,.9,1.1]].forEach(([m,x,d])=>[0,12,15].forEach(h=>t(N(m+h),a+x,d,{w:'sawtooth',lp:800,v:.12,at:.05,hold:.6})));[95,92,89,86,83,86,89,92].forEach((m,i)=>t(N(m),a+1+i*.08,.3,{v:.05}))}};
+ function play(k,...a){if(mode==='off'||!on())return;F[k](...a)}
+ function setMode(m){mode=m;try{localStorage.setItem('makeup-sound',m)}catch(e){}levels()}
+ ['pointerdown','keydown'].forEach(e=>addEventListener(e,on,true));
+ // pause when the game is hidden (e.g. back to the slides)
+ document.addEventListener('visibilitychange',()=>{if(C)document.hidden?C.suspend():C.resume()});
+ return{play,music,setMode,get mode(){return mode},get now(){return cur||want}}})();
 /* ============ GAME ============ */
 const $=q=>document.querySelector(q), show=(id,on=true)=>$(id).classList.toggle('show',on);
-let cur=null,mk={},tab=0,left=SECS,tick=null,end=0,done={};
+let rowT=null,cur=null,mk={},tab=0,left=SECS,tick=null,end=0,done={};
 const FZ={eyebrows:{none:'不畫眉毛',thin:'細眉毛',thick:'粗眉毛',angry:'生氣的眉毛',sad:'難過的眉毛',high:'高高的眉毛'},eyeshadow:{none:'不畫眼影'},blush:{none:'不擦腮紅',circles:'紅色圓圈腮紅'},lipstick:{none:'不擦口紅',pale:'淡色口紅',smile:'紅色大嘴巴'},contour:{none:'不修容',cheekbones:'明顯的顴骨',darkcircles:'黑眼圈',wrinkles:'皺紋'}};
 const full=(p,k)=>(FZ[p.k]||{})[k]||p.o[k][1]+p.zh;
 const lab=c=>`<span class="adj" style="background:${c.col}"><span class="hl">${c.adj}</span><span class="hl zh">${c.az}</span></span>`;
@@ -238,26 +336,30 @@ function drawTabs(){$('#tabs').innerHTML=PARTS.map((p,i)=>`<button class="tab ${
 function drawItems(){const p=PARTS[tab];$('#items').innerHTML=Object.entries(p.o).map(([k,v])=>{const m={...mk,[p.k]:k};const b=p.box;return `<button class="item ${mk[p.k]===k?'on':''}" data-k="${k}">${face(m).replace('viewBox="0 20 600 680"',`viewBox="${b.join(' ')}"`).replace('slice','meet')}${v[2]}<span class="zh">${v[1]}</span></button>`}).join('')}
 function drawTimer(){const r=left/SECS;$('#timer').innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="#E9ECEF" stroke-width="10"/><circle cx="50" cy="50" r="43" fill="none" stroke="${left<=10?'#E03131':'#2F9E44'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${270*r} 300"/></svg><b>${left}</b>`;$('#timer').classList.toggle('hot',left<=10&&left>0)}
 function stop(){clearInterval(tick);tick=null}
-function begin(c){cur=c;mk={};tab=0;left=SECS;$('#cName').textContent=c.en;$('#cZh').textContent=c.zh;$('#mission').innerHTML='Make her look…<div style="margin-top:.7rem">'+lab(c)+'</div>';['#pick','#score','#stage','#start','#final'].forEach(i=>show(i,false));drawFace();drawTabs();drawItems();drawTimer();stop();end=Date.now()+SECS*1000;tick=setInterval(()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));if(n===left)return;left=n;drawTimer();if(left<=5&&left>0)tone(880,0,.09,'square',.07);if(left===0){tone(220,0,.7,'triangle',.2);curtain()}},200)}
-$('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;tab=+b.dataset.i;tone(520,0,.06);drawTabs();drawItems()};
-$('#items').onclick=e=>{const b=e.target.closest('.item');if(!b)return;const p=PARTS[tab],k=b.dataset.k;mk[p.k]=k;tone(660,0,.08);tone(990,.07,.1);drawFace();drawTabs();document.querySelectorAll('.item').forEach(x=>x.classList.toggle('on',x===b));const s=$('#say');s.textContent=p.o[k][0];s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')};
-$('#bReset').onclick=()=>{mk={};tone(300,0,.1);drawFace();drawTabs();drawItems()};
-$('#bDone').onclick=()=>curtain();
-function curtain(){stop();$('#stage').classList.remove('open');$('#star').innerHTML='';$('#line').innerHTML='She looks <span class="bl">?</span>!';$('#words').innerHTML=CH.map(c=>`<span style="background:${c.col}"><span class="hl">${c.adj}</span><span class="hl zh">${c.az}</span></span>`).join('');$('#bOpen').style.display='';$('#bScore').style.display='none';show('#stage');for(let i=0;i<16;i++)noise(i*.055,.05,.1+.01*i)}
-$('#bOpen').onclick=()=>{$('#star').innerHTML=face(mk,{c:cur.id}).replace('slice','meet');$('#bOpen').style.display='none';$('#stage').classList.add('open');$('#line').innerHTML=`She looks <span class="hl big">${cur.adj}</span>!`;fan();for(let i=0;i<70;i++){const d=document.createElement('i');d.className='conf';d.style.cssText=`left:${Math.random()*100}%;background:${['#FFD43B','#E03131','#1C7ED6','#2F9E44','#F783AC','#7048E8'][i%6]};animation-duration:${2.2+Math.random()*2}s;animation-delay:${.5+Math.random()}s`;$('#stage').appendChild(d);setTimeout(()=>d.remove(),5600)}setTimeout(()=>{$('#bScore').style.display=''},1500)};
+function begin(c){cur=c;mk={};tab=0;left=SECS;$('#cName').textContent=c.en;$('#cZh').textContent=c.zh;$('#mission').innerHTML='Make her look…<div style="margin-top:.7rem">'+lab(c)+'</div>';['#pick','#score','#stage','#start','#final'].forEach(i=>show(i,false));drawFace();drawTabs();drawItems();drawTimer();stop();clearTimeout(rowT);Snd.play('pick');Snd.music('work');end=Date.now()+SECS*1000;tick=setInterval(()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));if(n===left)return;left=n;drawTimer();if(left<=10&&left>0)Snd.play('tick',left);if(left===0){Snd.play('gong');curtain(.5)}},200)}
+$('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;tab=+b.dataset.i;Snd.play('tab',tab);drawTabs();drawItems()};
+$('#items').onclick=e=>{const b=e.target.closest('.item');if(!b)return;const p=PARTS[tab],k=b.dataset.k;mk[p.k]=k;Snd.play(k==='none'?'none':p.k);drawFace();drawTabs();document.querySelectorAll('.item').forEach(x=>x.classList.toggle('on',x===b));const s=$('#say');s.textContent=p.o[k][0];s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')};
+$('#bReset').onclick=()=>{mk={};Snd.play('back');drawFace();drawTabs();drawItems()};
+$('#bDone').onclick=()=>{Snd.play('done');curtain()};
+function curtain(w=0){stop();Snd.music('wait');setTimeout(()=>Snd.play('close'),w*1000);$('#stage').classList.remove('open');$('#star').innerHTML='';$('#line').innerHTML='She looks <span class="bl">?</span>!';$('#words').innerHTML=CH.map(c=>`<span style="background:${c.col}"><span class="hl">${c.adj}</span><span class="hl zh">${c.az}</span></span>`).join('');$('#bOpen').style.display='';$('#bScore').style.display='none';show('#stage');}
+$('#bOpen').onclick=()=>{$('#star').innerHTML=face(mk,{c:cur.id}).replace('slice','meet');$('#bOpen').style.display='none';$('#stage').classList.add('open');$('#line').innerHTML=`She looks <span class="hl big">${cur.adj}</span>!`;Snd.music(null);Snd.play('open',cur.id);for(let i=0;i<70;i++){const d=document.createElement('i');d.className='conf';d.style.cssText=`left:${Math.random()*100}%;background:${['#FFD43B','#E03131','#1C7ED6','#2F9E44','#F783AC','#7048E8'][i%6]};animation-duration:${2.2+Math.random()*2}s;animation-delay:${.5+Math.random()}s`;$('#stage').appendChild(d);setTimeout(()=>d.remove(),5600)}setTimeout(()=>{$('#bScore').style.display=''},1500)};
 const ptsOf=t=>t>=11?3:t>=8?2:1;
 function result(c,m){let t=0;const r=PARTS.map(p=>{const k=m[p.k],kk=k||(p.k==='foundation'?'natural':'none');const v=k?(c.s[p.k][kk])||0:0;t+=v;return{p,k:kk,v,on:!!k}});return{t,r}}
 $('#bScore').onclick=()=>{const{t,r}=result(cur,mk),g=ptsOf(t);done[cur.id]={...mk};$('#sFace').innerHTML=face(mk,{c:cur.id});$('#sPts').innerHTML=`${g} ${g>1?'points':'point'} <span class="zh">${g} 分</span>`;$('#key').innerHTML=[[3,'11–12'],[2,'8–10'],[1,'0–7']].map(([n,x])=>`<div class="${n===g?'on':''}"><span>⭐ ${x}</span><span>${n} ${n>1?'points':'point'}<span class="zh">${n} 分</span></span></div>`).join('');$('#sPts').style.background=['','#868E96','#1C7ED6','#2F9E44'][g];
  $('#sHead').innerHTML=`<div>${t>=11?'A star makeup artist!':t>=8?'Nice work!':'Good try!'}<span class="zh">${t>=11?'明星化妝師！':t>=8?'做得很好！':'不錯的嘗試！'}</span></div><div id="sTot">⭐ ${t} / 12</div>`;
- $('#rows').innerHTML=r.filter(x=>x.on).map(x=>`<div class="sr"><span class="k" style="background:${x.p.col}">${x.p.en}<span class="zh">${x.p.zh}</span></span><span class="a" style="color:${x.p.col}">${x.p.o[x.k][0]}<span class="zh">${full(x.p,x.k)}</span></span><span class="a tip">${x.v<2?`Try: ${x.p.o[cur.best[x.p.k]][0]}<span class="zh">試試看：${full(x.p,cur.best[x.p.k])}</span>`:''}</span><span class="p">${'⭐'.repeat(x.v)||'–'}</span></div>`).join('')+(r.some(x=>!x.on)?`<div class="nu">Not used <span class="zh">沒有用到</span>: ${r.filter(x=>!x.on).map(x=>x.p.en).join(', ')}</div>`:'');show('#stage',false);show('#score');[1,2,3].slice(0,g).forEach((_,i)=>tone(660+i*220,i*.18,.3,'triangle',.16))};
+ $('#rows').innerHTML=r.filter(x=>x.on).map(x=>`<div class="sr"><span class="k" style="background:${x.p.col}">${x.p.en}<span class="zh">${x.p.zh}</span></span><span class="a" style="color:${x.p.col}">${x.p.o[x.k][0]}<span class="zh">${full(x.p,x.k)}</span></span><span class="a tip">${x.v<2?`Try: ${x.p.o[cur.best[x.p.k]][0]}<span class="zh">試試看：${full(x.p,cur.best[x.p.k])}</span>`:''}</span><span class="p">${'⭐'.repeat(x.v)||'–'}</span></div>`).join('')+(r.some(x=>!x.on)?`<div class="nu">Not used <span class="zh">沒有用到</span>: ${r.filter(x=>!x.on).map(x=>x.p.en).join(', ')}</div>`:'');show('#stage',false);show('#score');tally(r.filter(x=>x.on),g)};
+// score page: stars ding row by row, then the points sound
+function tally(L,g){clearTimeout(rowT);Snd.music(null);const R=[...document.querySelectorAll('#rows .sr .p')],P=$('#sPts');R.forEach(x=>x.style.opacity=0);P.style.opacity=0;let i=0,s=0;const go=()=>{if(!$('#score').classList.contains('show'))return;if(i<R.length){R[i].style.opacity=1;const v=L[i].v;if(v){for(let k=0;k<v;k++){const q=s++;setTimeout(()=>Snd.play('star',q),k*110)}}else Snd.play('dull');i++;rowT=setTimeout(go,330)}else{P.style.opacity=1;Snd.play('points',g)}};rowT=setTimeout(go,350)}
 $('#bAgain').onclick=()=>begin(cur);
-$('#bNext').onclick=()=>{Object.keys(done).length===CH.length?finish():picker()};
-function picker(){stop();['#score','#stage','#start','#final'].forEach(i=>show(i,false));$('#grid').innerHTML=CH.map(c=>`<button class="pc ${done[c.id]?'done':''}" data-id="${c.id}">${face(done[c.id]||{},{c:c.id})}${c.en}<span class="zh">${c.zh}</span></button>`).join('');show('#pick')}
+$('#bNext').onclick=()=>{Snd.play('click');Object.keys(done).length===CH.length?finish():picker()};
+function picker(){stop();clearTimeout(rowT);Snd.music('lobby');['#score','#stage','#start','#final'].forEach(i=>show(i,false));$('#grid').innerHTML=CH.map(c=>`<button class="pc ${done[c.id]?'done':''}" data-id="${c.id}">${face(done[c.id]||{},{c:c.id})}${c.en}<span class="zh">${c.zh}</span></button>`).join('');show('#pick')}
 $('#grid').onclick=e=>{const b=e.target.closest('.pc');if(b)begin(CH.find(c=>c.id===b.dataset.id))};
-function finish(){stop();['#score','#stage','#pick'].forEach(i=>show(i,false));const k=CH.filter(c=>done[c.id]);if(!k.length)return picker();$('#gal').innerHTML=k.map(c=>`<div>${face(done[c.id],{c:c.id})}She looks <span class="hl">${c.adj}</span>!</div>`).join('');show('#final');fan()}
-$('#bFin').onclick=finish;$('#bChars').onclick=picker;$('#bStart').onclick=()=>{tone(523,0,.1);picker()};
-$('#bNew').onclick=()=>{done={};picker()};
-$('#bSound').onclick=()=>{mute=!mute;$('#bSound').textContent=mute?'🔇':'🔊'};
+function finish(){stop();['#score','#stage','#pick'].forEach(i=>show(i,false));const k=CH.filter(c=>done[c.id]);if(!k.length)return picker();clearTimeout(rowT);Snd.play('finale');Snd.music('win');$('#gal').innerHTML=k.map(c=>`<div>${face(done[c.id],{c:c.id})}She looks <span class="hl">${c.adj}</span>!</div>`).join('');show('#final')}
+$('#bFin').onclick=finish;$('#bChars').onclick=()=>{Snd.play('back');picker()};$('#bStart').onclick=()=>{Snd.play('start');picker()};
+$('#bNew').onclick=()=>{Snd.play('start');done={};picker()};
+const SM={all:['🎵','Music + sounds'],sfx:['🔔','Sounds only'],off:['🔇','Sound off']};let sT;
+function sBtn(say){const[a,b]=SM[Snd.mode],e=$('#bSound');e.children[0].textContent=a;e.children[1].textContent=b;e.classList.toggle('say',!!say);clearTimeout(sT);if(say)sT=setTimeout(()=>e.classList.remove('say'),1800)}
+$('#bSound').onclick=()=>{Snd.setMode({all:'sfx',sfx:'off',off:'all'}[Snd.mode]);sBtn(1);Snd.play('click')};sBtn();Snd.music('lobby');
 $('#heads').innerHTML=['clown','vampire','queen','rockstar'].map(i=>face(CH.find(c=>c.id===i).best,{c:i})).join('');
 drawFace();drawTabs();drawItems();drawTimer();
 </script>
