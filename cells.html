@@ -165,6 +165,8 @@
   #btnNext{background:var(--orange);}
   #btnFinish,#btnFinish2{background:var(--navy);}
   #btnSound,#btnMusic{background:#868E96; padding:.5rem .9rem; position:relative; z-index:60;} #btnSound.off,#btnMusic.off{background:#CED4DA; color:#868E96;}
+  #btnFull{background:#1C7ED6; padding:.5rem .9rem; position:relative; z-index:60;}
+  body:has(#score.show,#final.show,#saveOv.show) #btnFull{z-index:auto;}
   .hidden{visibility:hidden;}
   .row{transition:transform .2s;} 
 
@@ -224,7 +226,7 @@
 <body>
 <div id="game">
   <div id="topbar">
-    <button class="bigbtn" id="btnChars">Characters<span class="zh">選角色</span></button>
+    <div style="justify-self:start; display:flex; gap:.6rem;"><button class="bigbtn" id="btnChars">Characters<span class="zh">選角色</span></button><button class="bigbtn" id="btnFull">⛶<span class="zh">全螢幕</span></button></div>
     <div id="title">Costume Designer Challenge<span class="zh">服裝設計師挑戰</span></div>
     <div style="justify-self:end; display:flex; gap:.6rem;"><button class="bigbtn" id="btnFinish">🏁 Finish<span class="zh">結束遊戲</span></button><button class="bigbtn" id="btnMusic">🎵<span class="zh">音樂</span></button><button class="bigbtn" id="btnSound">🔊<span class="zh">音效</span></button></div>
   </div>
@@ -694,6 +696,14 @@ $('btnChars').onclick = ()=>{ SFX.tap(); showPicker(); };
 $('btnStart').onclick = ()=>{ ac(); SFX.next(); if(MUSIC.on) musicStart(); showPicker(); };
 function paintAudioBtns(){ $('btnSound').innerHTML=(muted?'🔇':'🔊')+'<span class="zh">音效</span>'; $('btnSound').classList.toggle('off',muted);
   $('btnMusic').innerHTML=(MUSIC.on?'🎵':'🎵✕')+'<span class="zh">音樂</span>'; $('btnMusic').classList.toggle('off',!MUSIC.on); }
+/* full screen (button hides itself where the browser has no full screen, e.g. iPhone) */
+const fsEl = ()=>document.fullscreenElement||document.webkitFullscreenElement;
+function paintFull(){ $('btnFull').innerHTML = fsEl() ? '✕<span class="zh">離開全螢幕</span>' : '⛶<span class="zh">全螢幕</span>'; }
+if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled)) $('btnFull').style.display='none';
+$('btnFull').onclick = ()=>{ const d=document, e=d.documentElement;
+  const p = fsEl() ? (d.exitFullscreen||d.webkitExitFullscreen).call(d) : (e.requestFullscreen||e.webkitRequestFullscreen).call(e);
+  if(p&&p.catch) p.catch(()=>{}); };
+['fullscreenchange','webkitfullscreenchange'].forEach(v=>document.addEventListener(v,paintFull));
 $('btnSound').onclick = ()=>{ muted=!muted; try{localStorage.setItem('cdc_sfx',muted?'0':'1');}catch(e){} paintAudioBtns(); if(!muted) SFX.tap(); };
 $('btnMusic').onclick = ()=>{ MUSIC.on=!MUSIC.on; try{localStorage.setItem('cdc_music',MUSIC.on?'1':'0');}catch(e){} paintAudioBtns(); if(MUSIC.on) musicStart(); else musicStop(); };
 paintAudioBtns();
