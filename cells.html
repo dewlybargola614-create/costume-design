@@ -237,7 +237,7 @@
       <div id="traits"></div>
     </div>
     <div id="center">
-      <div id="timer">⏱ <span id="tSec">30</span></div>
+      <div id="timer">⏱ <span id="tSec">35</span></div>
       <div id="figWrap"></div>
       <div id="actions">
         <button class="bigbtn" id="btnRestart">↺ Restart<span class="zh">重來</span></button>
@@ -294,7 +294,7 @@
 </div></div>
 <div class="ov" id="ready"><div class="panel">
   <h2 id="readyName"></h2><span class="rz zh" id="readyZh"></span>
-  <div class="secs">You have <b>30</b> seconds!<span class="zh">你有 30 秒！</span></div>
+  <div class="secs">You have <b>35</b> seconds!<span class="zh">你有 35 秒！</span></div>
   <button class="bigbtn" id="btnGo">Start ▶<span class="zh">開始</span></button>
 </div></div>
 <div class="ov" id="final"><div class="panel">
@@ -583,7 +583,7 @@ function showPicker(){
   document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{ SFX.next(); startDesign(b.dataset.k); });
   $('picker').classList.add('show');
 }
-const TIME_LIMIT = 30;
+const TIME_LIMIT = 35;
 let tLeft = TIME_LIMIT, tTimer = null, running = false;
 function stopTimer(){ clearInterval(tTimer); tTimer=null; running=false; }
 function paintTimer(){ $('tSec').textContent = tLeft; $('timer').classList.toggle('low', tLeft<=5); }
